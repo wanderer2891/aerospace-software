@@ -1,0 +1,389 @@
+CUBESAT_ADCS - BLOCK BY BLOCK NOTES
+===================================
+Model: cubesat_adcs (R2023b), the cleaned-up version with Goto/From blocks.
+Parameters live in cubesat_adcs_data.sldd (source: cubesat_params.m).
+Solver settings live in main_cfg (source: cubesat_config.m).
+
+
+0. CONVENTIONS AND RATES (read this first)
+------------------------------------------
+Quaternions
+  - Scalar first: q = [qs; qx; qy; qz]. Hamilton product, written q (x) p,
+    implemented in qmult.m.
+  - q is the attitude of the BODY frame relative to the INERTIAL frame:
+        v_inertial = q (x) [0; v_body] (x) q*
+  - Kinematics: q_dot = 0.5 * q (x) [0; w], with w the body rate.
+  - q and -q are the same attitude. Several blocks flip the sign so that
+    the scalar part is >= 0 ("shortest path").
+  - A small rotation phi (rad, 3x1) becomes a quaternion through
+    qfromrotvec.m: [cos(|phi|/2); sin(|phi|/2) * phi/|phi|].
+
+Units: SI throughout. rad, rad/s, N m, N m s, s.
+
+Rates
+  - Continuous: Plant (solved by ode4 with a fixed step sim_dt = 0.05 s).
+  - 10 Hz (Ts_fsw = 0.1 s): Gyro, Guidance, MEKF, Controller.
+  - 5 Hz (Ts_st = 0.2 s): StarTracker.
+  - main_cfg is single-tasking with automatic rate transitions, so when a
+    5 Hz signal (q_meas, t_meas) enters a 10 Hz block, Simulink inserts a
+    hidden Rate Transition that holds the last 5 Hz value.
+  - The controller's discrete torque u_cmd enters the continuous plant and
+    is held constant between 10 Hz samples (zero-order hold).
+
+Signal flow (one loop)
+  Plant -> w_true, q_true -> Sensors -> w_meas, q_meas, t_meas -> FSW
+  FSW -> u_cmd -> Plant
+  FSW also needs h (the wheel momentum) from the Plant.
+
+
+1. HOW SOME RECURRING THINGS WORK
+---------------------------------
+MATLAB Function blocks (PlantDyn, QNorm, Gyro, StarTracker, Guidance, MEKF,
+Controller)
+  - Each one is a subsystem that wraps a generated S-Function. In the .mdl
+    you see an Inport per input, an "SFunction", a "Demux" plus a
+    "Terminator" and an Outport per output. These internals are created by
+    Simulink. Do not edit them; edit the MATLAB code (double-click the
+    block).
+  - Arguments of the function signature that are not ports are PARAMETERS
+    (sc, gyro, st, guid, ekf, ctrl). They are non-tunable structs that
+    Simulink reads from the data dictionary at compile time.
+  - Output sizes are set explicitly (3x1 or 4x1, double). This is needed
+    because Simulink cannot infer sizes around a closed loop.
+  - "persistent" variables keep their value between time steps. They are
+    only allowed in blocks with a discrete sample time, which is why Gyro,
+    StarTracker, Guidance, MEKF and Controller have "Update method:
+    Discrete" with Ts_fsw or Ts_st.
+  - MATLAB Function blocks are direct feedthrough: Simulink assumes every
+    output depends immediately on every input. That is the reason QNorm
+    is a separate block (see QNorm below).
+
+Goto / From
+  - A Goto block sends its input to every From block with the same tag,
+    without a drawn line. All tags here are "local" (the default), so a
+    Goto only reaches From blocks in the SAME subsystem. That is why the
+    same tag name (u_cmd, h_wheel, w_meas, ...) appears separately at the
+    top level, in Plant and in FSW: they are independent tags.
+  - Goto/From do not add any delay; they behave exactly like a wire.
+
+Random Number blocks (Noise_*)
+  - Each one outputs a 3x1 vector of independent Gaussian samples with
+    mean 0 and variance 1, held for one sample period.
+  - The Seed vector makes each run repeatable. Change the seeds to get a
+    different noise realization.
+  - The blocks only make unit noise; the scaling to physical units is done
+    in the sensor's MATLAB Function.
+
+Digital Clock blocks (Clock_st, Clock_fsw)
+  - Output the simulation time, sampled and held at the given sample time.
+
+Signal logging
+  - Signals with a logging badge are saved in out.logsout:
+    q_true, w_true, h_wheel, w_meas, b_true, q_meas, q_ref, q_est, b_est,
+    sig_att, resid, u_cmd. plotCubeSatResults.m reads them by name.
+
+
+2. TOP LEVEL
+------------
+Three subsystems (Plant, Sensors, FSW) linked by Goto/From pairs.
+
+Goto u_cmd / From u_cmd
+  Carries the wheel torque command from FSW output 1 to Plant input 1.
+
+Goto h_wheel / From h_wheel
+  Carries the wheel momentum from Plant output 3 to FSW input 4 (h).
+
+Goto q_true / From q_true
+  Carries the true attitude from Plant output 2 to Sensors input 2.
+
+Goto w_true / From w_true
+  Carries the true body rate from Plant output 1 to Sensors input 1.
+
+Sensors outputs 1 to 3 (w_meas, q_meas, t_meas) are wired directly to FSW
+inputs 1 to 3.
+
+
+3. PLANT  (continuous: the "real" spacecraft)
+---------------------------------------------
+What it models: a rigid 3U CubeSat (4 kg, 10 x 10 x 34 cm box, inertia
+sc.J) with three reaction wheels aligned with the body axes, plus a small
+constant disturbance torque sc.T_dist. No orbit, no gravity gradient, no
+wheel friction or wheel speed limits.
+
+Inputs
+  1. u_cmd (3x1, N m): torque the wheels apply ON THE BODY, from the
+     controller. The wheels feel the opposite torque.
+
+Outputs
+  1. w_true  (3x1, rad/s): true body rate.
+  2. q_true  (4x1): true attitude quaternion, unit norm.
+  3. h_wheel (3x1, N m s): total wheel angular momentum in body axes.
+
+Internal Goto/From tags (local to Plant)
+  u_cmd   : Inport u_cmd -> PlantDyn input 4.
+  h_wheel : Int_h output -> PlantDyn input 3 and Outport h_wheel.
+  w_true  : Int_w output -> PlantDyn input 2 and Outport w_true.
+  q_raw   : Int_q output -> PlantDyn input 1 and QNorm input 1.
+
+PlantDyn (MATLAB Function, continuous)
+  Computes the time derivatives of the three states. It contains the
+  physics, the integrators turn derivatives into states.
+  Inputs
+    1. q_raw (4x1): attitude state straight from Int_q. Its norm may drift
+       slightly away from 1 during integration.
+    2. w (3x1, rad/s): body rate state from Int_w.
+    3. h (3x1, N m s): wheel momentum state from Int_h.
+    4. u_cmd (3x1, N m): commanded body torque from the controller.
+    Parameter sc: J (inertia, kg m^2), T_dist (N m).
+  Outputs and equations
+    1. q_dot = 0.5 * q_raw (x) [0; w] + 0.5 * (1 - |q_raw|^2) * q_raw
+       The first term is the quaternion kinematics. The second term is a
+       gentle correction that pulls |q_raw| back to 1, so the norm does not
+       drift over long runs.
+    2. w_dot = J \ ( -w x (J*w + h) + u_cmd + T_dist )
+       Euler's equation for a body carrying wheels. The term w x (J*w + h)
+       is the gyroscopic coupling of the total angular momentum (body plus
+       wheels).
+    3. h_dot = -u_cmd
+       To push the body with +u, the wheels must absorb -u, so their
+       momentum changes by -u. Momentum is conserved apart from T_dist.
+
+Int_q (Integrator, IC sc.q0 = [1;0;0;0])
+  Integrates q_dot into q_raw.
+  Input: q_dot (4x1). Output: q_raw (4x1).
+
+Int_w (Integrator, IC sc.w0 = [0.5; -0.3; 0.2] deg/s, stored in rad/s)
+  Integrates w_dot into the body rate w_true.
+  Input: w_dot (3x1). Output: w_true (3x1).
+
+Int_h (Integrator, IC sc.h0 = 0)
+  Integrates h_dot into the wheel momentum h_wheel.
+  Input: h_dot (3x1). Output: h_wheel (3x1).
+  Watch this signal against wheel.h_max (20 mN m s). The model does not
+  saturate the momentum, so values above h_max mean real wheels would
+  have saturated.
+
+QNorm (MATLAB Function, continuous)
+  q_true = q_raw / |q_raw|, the clean unit quaternion used by the sensors
+  and the plots.
+  Input
+    1. q_raw (4x1) from Int_q.
+  Output
+    1. q_true (4x1).
+  Why a separate block: if PlantDyn produced q_true, Simulink would see
+  u_cmd -> q_true as an instant path (MATLAB Function blocks are direct
+  feedthrough). With the star tracker, MEKF and controller that closed an
+  algebraic loop. QNorm depends only on the integrator state, so the
+  loop is broken by Int_q, as it is physically.
+
+
+4. SENSORS
+----------
+Inputs
+  1. w_true (3x1, rad/s) from Plant.
+  2. q_true (4x1) from Plant.
+Outputs
+  1. w_meas (3x1, rad/s, 10 Hz): gyro measurement.
+  2. q_meas (4x1, 5 Hz): star tracker quaternion.
+  3. t_meas (scalar, s, 5 Hz): time tag of q_meas.
+
+Noise_gyro_v (Random Number, Ts_fsw, seeds 101..103)
+  Unit white noise that becomes the gyro rate noise (angle random walk).
+  Output -> Gyro input 2.
+
+Noise_gyro_u (Random Number, Ts_fsw, seeds 104..106)
+  Unit white noise that drives the gyro bias random walk (rate random
+  walk). Output -> Gyro input 3.
+
+Gyro (MATLAB Function, discrete, Ts_fsw = 0.1 s)
+  Three-axis rate gyro with a slowly drifting bias and white noise. This
+  is the standard Farrenkopf model, the same one the MEKF assumes.
+  Inputs
+    1. w_true (3x1, rad/s): true body rate, sampled every 0.1 s.
+    2. n_v (3x1): unit noise from Noise_gyro_v.
+    3. n_u (3x1): unit noise from Noise_gyro_u.
+    Parameter gyro: Ts, sigma_v (ARW, rad/sqrt(s), 0.15 deg/sqrt(h)),
+                    sigma_u (RRW, rad/s^1.5), b0 (initial bias, rad/s).
+  How it works (persistent b holds the current bias)
+    w_meas = w_true + b + sigma_v / sqrt(Ts) * n_v
+    b      = b + sigma_u * sqrt(Ts) * n_u      (bias for the next step)
+    sigma_v/sqrt(Ts) is the standard deviation of a rate sample averaged
+    over Ts. sigma_u*sqrt(Ts) is the bias step of a random walk over Ts.
+  Outputs
+    1. w_meas (3x1, rad/s): what the flight software sees.
+    2. b_true (3x1, rad/s): the true bias. Logged only, to judge the
+       MEKF's bias estimate. It goes to Term_b_true.
+
+Term_b_true (Terminator)
+  Gives b_true a destination so it can be named and logged. No effect.
+
+Noise_st (Random Number, Ts_st, seeds 201..203)
+  Unit white noise for the star tracker. Output -> StarTracker input 2.
+
+Clock_st (Digital Clock, Ts_st)
+  Simulation time sampled at 5 Hz. Output -> StarTracker input 3.
+
+StarTracker (MATLAB Function, discrete, Ts_st = 0.2 s)
+  Star tracker that outputs a noisy attitude quaternion.
+  Inputs
+    1. q_true (4x1): true attitude, sampled every 0.2 s.
+    2. n (3x1): unit noise from Noise_st.
+    3. t (scalar, s): time from Clock_st.
+    Parameter st: sigma = [10; 10; 60] arcsec (in rad), 1-sigma noise
+                  about body x, y, z. The boresight is +z, so the roll
+                  about it is less accurate (60 arcsec).
+  How it works
+    q_meas = q_true (x) qfromrotvec(sigma .* n), normalized, sign flipped
+    so the scalar part is >= 0. The error is a small random rotation in
+    body axes, which is how real star tracker errors are specified.
+  Outputs
+    1. q_meas (4x1): measured attitude.
+    2. t_meas (scalar, s): time of the measurement. The MEKF runs at
+       10 Hz but measurements arrive at 5 Hz; held by the rate transition,
+       q_meas looks the same for two MEKF steps. The MEKF compares t_meas
+       with the last one it used, so it applies each measurement once.
+
+
+5. FSW  (discrete, 10 Hz: the flight software)
+----------------------------------------------
+Inputs
+  1. w_meas (3x1, rad/s) from Sensors.
+  2. q_meas (4x1) from Sensors (5 Hz, held at 10 Hz).
+  3. t_meas (scalar, s) from Sensors (5 Hz, held at 10 Hz).
+  4. h (3x1, N m s) wheel momentum from Plant. On a real spacecraft this
+     would come from the wheel tachometers.
+Output
+  1. u_cmd (3x1, N m): torque command to the wheels.
+
+Internal Goto/From tags (local to FSW)
+  w_meas   : Inport 1 -> MEKF input 1 and Controller input 3.
+  q_meas   : Inport 2 -> MEKF input 2.
+  t_meas   : Inport 3 -> MEKF input 3.
+  h        : Inport 4 -> Controller input 4.
+  q_est    : MEKF output 1 -> Controller input 1.
+  b_est    : MEKF output 2 -> Controller input 2.
+  q_ref    : Guidance output 1 -> Controller input 5.
+  w_ref    : Guidance output 2 -> Controller input 6.
+  wdot_ref : Guidance output 3 -> Controller input 7.
+
+Clock_fsw (Digital Clock, Ts_fsw)
+  Simulation time at 10 Hz. Output -> Guidance input 1.
+
+Guidance (MATLAB Function, discrete, Ts_fsw)
+  Generates the attitude the spacecraft should have at time t: hold
+  guid.q0, then one smooth eigen-axis slew, then hold the final attitude.
+  Inputs
+    1. t (scalar, s) from Clock_fsw.
+    Parameter guid: q0 (start attitude), t_slew = 100 s (start),
+                    T_slew = 150 s (duration), angle = 45 deg,
+                    axis = [1 2 3]/|[1 2 3]| (body axis of the slew).
+  How it works
+    tau = (t - t_slew)/T_slew clamped to [0, 1]
+    angle(t) = angle * (1 - cos(pi*tau)) / 2
+    The (1 - cos) profile starts and ends with zero rate and has a smooth
+    rate in between, so the controller is not kicked at the ends.
+    rate = angle * pi/(2*T_slew) * sin(pi*tau)       (during the slew)
+    acc  = angle * pi^2/(2*T_slew^2) * cos(pi*tau)   (during the slew)
+    q_ref    = q0 (x) qfromrotvec(axis * angle(t))
+    w_ref    = axis * rate
+    wdot_ref = axis * acc
+  Outputs
+    1. q_ref (4x1): reference attitude.
+    2. w_ref (3x1, rad/s): reference body rate.
+    3. wdot_ref (3x1, rad/s^2): reference angular acceleration, used as a
+       torque feedforward.
+
+MEKF (MATLAB Function, discrete, Ts_fsw)
+  Multiplicative Extended Kalman Filter. Estimates the attitude q_est and
+  the gyro bias b_est by blending the gyro (fast, smooth, drifts) with the
+  star tracker (slow, noisy, no drift). The math is in mekf_update.m and
+  mekf_propagate.m; this block only stores the filter state between steps
+  (persistent q, b, P, t_last, z) and calls them.
+  Inputs
+    1. w_meas (3x1, rad/s): gyro measurement, used to propagate.
+    2. q_meas (4x1): star tracker measurement, used to correct.
+    3. t_meas (scalar, s): time tag of q_meas. A measurement is used only
+       when t_meas is newer than the last one used.
+    Parameter ekf: Ts, sigma_v, sigma_u (process noise, matched to the
+       gyro), sigma_st (measurement noise, matched to the star tracker),
+       q0 (initial estimate, 1 deg off the truth on purpose), b0 = 0
+       (initial bias estimate), P0 (initial covariance: 2 deg per axis on
+       attitude, 0.1 deg/s on bias).
+  Why "multiplicative": a quaternion has 4 numbers but only 3 degrees of
+  freedom, and it must keep unit norm. So the filter keeps the full q
+  outside the covariance, and estimates a small 3-component attitude
+  error dtheta instead, with q_true = q_est (x) dq(dtheta). The error
+  state is x = [dtheta; db] (6x1), covariance P (6x6).
+  Each 10 Hz step:
+    a) Update, only if a new star tracker sample arrived (mekf_update.m):
+         dq = q_est* (x) q_meas         rotation from estimate to measure
+         z  = 2 * vector part of dq      residual (small angle, rad)
+         H  = [I3 0]                     the tracker measures dtheta only
+         K  = P H' (H P H' + R)^-1       Kalman gain, R = diag(sigma_st^2)
+         dx = K z
+         q_est = q_est (x) qfromrotvec(dx(1:3))    "reset": fold the
+         b_est = b_est + dx(4:6)                    error into the state
+         P = (I - K H) P (I - K H)' + K R K'        Joseph form, keeps P
+                                                    symmetric and positive
+    b) Output q_est, b_est, sig_att, resid for this time step.
+    c) Propagate to the next step with the gyro (mekf_propagate.m):
+         w = w_meas - b_est              bias-corrected rate
+         q_est = q_est (x) qfromrotvec(w * Ts)
+         F = [-[w x]  -I3; 0  0]         error dynamics
+         Phi = I + F Ts + (F Ts)^2 / 2   transition matrix
+         Qd from sigma_v and sigma_u     discrete process noise
+         P = Phi P Phi' + Qd
+  Outputs
+    1. q_est (4x1): estimated attitude.
+    2. b_est (3x1, rad/s): estimated gyro bias.
+    3. sig_att (3x1, rad): 1-sigma attitude uncertainty per body axis,
+       sqrt of the diagonal of P(1:3,1:3). If the filter is consistent,
+       the true error stays within +/- 3*sig_att about 99% of the time.
+       Logged only, goes to Term_sig_att.
+    4. resid (3x1, rad): last residual z. Should look like zero-mean
+       noise about the size of sigma_st. Logged only, goes to Term_resid.
+
+Term_sig_att, Term_resid (Terminators)
+  Give the logged-only outputs a destination. No effect.
+
+Controller (MATLAB Function, discrete, Ts_fsw)
+  Quaternion feedback PD controller with gyroscopic compensation and
+  feedforward. It uses only flight software quantities (estimates and
+  measurements), never the truth.
+  Inputs
+    1. q_est (4x1): estimated attitude from MEKF.
+    2. b_est (3x1, rad/s): estimated gyro bias from MEKF.
+    3. w_meas (3x1, rad/s): gyro measurement.
+    4. h (3x1, N m s): wheel momentum.
+    5. q_ref (4x1): reference attitude from Guidance.
+    6. w_ref (3x1, rad/s): reference rate from Guidance.
+    7. wdot_ref (3x1, rad/s^2): reference acceleration from Guidance.
+    Parameters ctrl: Kp, Kd (3x1 gains per axis), u_max (torque limit);
+               sc: J (inertia).
+  How it works
+    w  = w_meas - b_est                  best estimate of the body rate
+    qe = q_ref* (x) q_est                attitude error, body frame,
+                                         sign flipped so qe(1) >= 0
+    we = w - w_ref                       rate error
+    u  = -Kp .* qe(2:4) - Kd .* we       PD on attitude and rate error
+         + w x (J*w + h)                 cancels the gyroscopic coupling
+         + J * wdot_ref                  feedforward for the slew
+    u_cmd = u clamped to +/- u_max (2 mN m per wheel)
+  Gains: for small angles the vector part of qe is about half the error
+  angle, so each axis behaves like J*th_dd = -Kp*th/2 - Kd*th_d. With
+  Kp = 2*J*wn^2 and Kd = 2*zeta*wn*J this gives a natural frequency
+  wn = 0.2 rad/s and damping zeta = 0.8 (set in cubesat_params.m).
+  Output
+    1. u_cmd (3x1, N m): torque on the body, sent to the Plant.
+
+
+6. WHERE TO CHANGE THINGS
+-------------------------
+  Spacecraft, sensors, gains, slew  -> cubesat_params.m, then setupCubeSat
+  Solver, stop time, logging        -> cubesat_params.m (sim_dt, sim_tf)
+                                       and cubesat_config.m
+  Filter equations                  -> mekf_update.m, mekf_propagate.m
+  Block code                        -> double-click the MATLAB Function
+  Note: setupCubeSat('Rebuild', true) regenerates the model from
+  buildCubeSatModel.m and would replace your cleaned-up Goto/From
+  version. Run plain setupCubeSat (no Rebuild) to keep your layout.
