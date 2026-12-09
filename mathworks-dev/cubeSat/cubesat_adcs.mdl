@@ -52,8 +52,8 @@ __MWOPC_PART_BEGIN__ /metadata/coreProperties.xml
   <dcterms:created xsi:type="dcterms:W3CDTF">2026-12-06T00:30:34Z</dcterms:created>
   <dc:creator>julie</dc:creator>
   <cp:lastModifiedBy>julie</cp:lastModifiedBy>
-  <dcterms:modified xsi:type="dcterms:W3CDTF">2026-12-06T01:33:03Z</dcterms:modified>
-  <cp:revision>1.7</cp:revision>
+  <dcterms:modified xsi:type="dcterms:W3CDTF">2026-12-09T02:28:04Z</dcterms:modified>
+  <cp:revision>1.15</cp:revision>
   <cp:version>R2023b</cp:version>
 </cp:coreProperties>
 
@@ -117,13 +117,13 @@ __MWOPC_PART_BEGIN__ /simulink/blockdiagram.xml
 <?xml version="1.0" encoding="utf-8"?>
 <ModelInformation Version="1.0">
   <Model>
-    <P Name="ModelUUID">3743b68f-d16b-4d63-8a23-42f7f48896ea</P>
+    <P Name="ModelUUID">fd638808-5124-4073-bd87-26f0bf171030</P>
     <P Name="DataDictionary">cubesat_adcs_data.sldd</P>
     <P Name="LastSavedArchitecture">win64</P>
     <ConfigManagerSettings>
       <P Name="ModifiedByFormat">%&lt;Auto&gt;</P>
       <P Name="ModifiedDateFormat">%&lt;Auto&gt;</P>
-      <P Name="ModelVersionFormat">%&lt;AutoIncrement:1.7&gt;</P>
+      <P Name="ModelVersionFormat">%&lt;AutoIncrement:1.15&gt;</P>
     </ConfigManagerSettings>
     <SimulationSettings>
       <P Name="SimulationMode">normal</P>
@@ -547,8 +547,8 @@ __MWOPC_PART_BEGIN__ /simulink/hdlParams.xml
 __MWOPC_PART_BEGIN__ /simulink/modelDictionary.xml
 <?xml version="1.0" encoding="UTF-8"?>
 <MF0 version="1.1" defaultPackage="slid" packageUris="http://schema.mathworks.com/mf0/slid/R2023a_20220628">
-  <System type="System" uuid="314ce3ba-6eb9-447a-8307-75728287b5d5">
-    <Interface type="Interface" uuid="ffb5e2e4-b7f4-4e62-9358-1f4c3b457e66"/>
+  <System type="System" uuid="cfc6c9b5-dab6-4e44-b6e2-a2f8167562ca">
+    <Interface type="Interface" uuid="84ee1d51-85e1-49d7-bfe9-b79b23a92c3a"/>
   </System>
 </MF0>
 __MWOPC_PART_BEGIN__ /simulink/plugins/LogicAnalyzerPlugin.xml
@@ -707,7 +707,6 @@ __MWOPC_PART_BEGIN__ /simulink/stateflow/chart_15.xml
   <P Name="viewLimits">[0 156.75 0 153.75]</P>
   <P Name="screen">[1 1 3600 1200 1.180555555555556]</P>
   <P Name="viewObj">15</P>
-  <subviewS/>
   <P Name="ssIdHighWaterMark">5</P>
   <P Name="decomposition">CLUSTER_CHART</P>
   <P Name="type">EML_CHART</P>
@@ -804,8 +803,6 @@ __MWOPC_PART_BEGIN__ /simulink/stateflow/chart_22.xml
   <P Name="viewLimits">[0 156.75 0 153.75]</P>
   <P Name="screen">[1 1 3600 1200 1.180555555555556]</P>
   <P Name="viewObj">22</P>
-  <P Name="visible">1</P>
-  <subviewS/>
   <P Name="ssIdHighWaterMark">11</P>
   <P Name="decomposition">CLUSTER_CHART</P>
   <P Name="type">EML_CHART</P>
@@ -1024,8 +1021,6 @@ __MWOPC_PART_BEGIN__ /simulink/stateflow/chart_35.xml
   <P Name="viewLimits">[0 156.75 0 153.75]</P>
   <P Name="screen">[1 1 3600 1200 1.180555555555556]</P>
   <P Name="viewObj">35</P>
-  <P Name="visible">1</P>
-  <subviewS/>
   <P Name="ssIdHighWaterMark">9</P>
   <P Name="decomposition">CLUSTER_CHART</P>
   <P Name="type">EML_CHART</P>
@@ -1208,8 +1203,6 @@ __MWOPC_PART_BEGIN__ /simulink/stateflow/chart_46.xml
   <P Name="viewLimits">[0 156.75 0 153.75]</P>
   <P Name="screen">[1 1 3600 1200 1.180555555555556]</P>
   <P Name="viewObj">46</P>
-  <P Name="visible">1</P>
-  <subviewS/>
   <P Name="ssIdHighWaterMark">9</P>
   <P Name="decomposition">CLUSTER_CHART</P>
   <P Name="type">EML_CHART</P>
@@ -1391,7 +1384,6 @@ __MWOPC_PART_BEGIN__ /simulink/stateflow/chart_57.xml
   <P Name="viewLimits">[0 156.75 0 153.75]</P>
   <P Name="screen">[1 1 3600 1200 1.180555555555556]</P>
   <P Name="viewObj">57</P>
-  <subviewS/>
   <P Name="ssIdHighWaterMark">8</P>
   <P Name="decomposition">CLUSTER_CHART</P>
   <P Name="type">EML_CHART</P>
@@ -1425,8 +1417,6 @@ end
 q_ref    = qmult(guid.q0(:), qfromrotvec(guid.axis(:) * ang));
 w_ref    = guid.axis(:) * rate;
 wdot_ref = guid.axis(:) * acc;</P>
-        <P Name="editorLayout" Class="double">Matrix(4,1)
-[10.0, 5.0, 700.0, 500.0]</P>
       </eml>
     </state>
     <data SSID="4" name="t">
@@ -1558,8 +1548,6 @@ __MWOPC_PART_BEGIN__ /simulink/stateflow/chart_67.xml
   <P Name="viewLimits">[0 156.75 0 153.75]</P>
   <P Name="screen">[1 1 3600 1200 1.180555555555556]</P>
   <P Name="viewObj">67</P>
-  <P Name="visible">1</P>
-  <subviewS/>
   <P Name="ssIdHighWaterMark">11</P>
   <P Name="decomposition">CLUSTER_CHART</P>
   <P Name="type">EML_CHART</P>
@@ -1791,8 +1779,6 @@ __MWOPC_PART_BEGIN__ /simulink/stateflow/chart_80.xml
   <P Name="viewLimits">[0 156.75 0 153.75]</P>
   <P Name="screen">[1 1 3600 1200 1.180555555555556]</P>
   <P Name="viewObj">80</P>
-  <P Name="visible">1</P>
-  <subviewS/>
   <P Name="ssIdHighWaterMark">13</P>
   <P Name="decomposition">CLUSTER_CHART</P>
   <P Name="type">EML_CHART</P>
@@ -2696,9 +2682,11 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_19.xml
 <?xml version="1.0" encoding="utf-8"?>
 <System>
   <P Name="Location">[-1, -8, 2561, 1393]</P>
+  <P Name="ZoomFactor">125</P>
   <Block BlockType="Inport" Name="u_cmd" SID="20">
-    <P Name="Position">[-128, 133, -98, 147]</P>
+    <P Name="Position">[-250, 133, -220, 147]</P>
     <P Name="ZOrder">6</P>
+    <P Name="BackgroundColor">green</P>
     <PortProperties>
       <Port Type="out" Index="1">
         <P Name="PropagatedSignals">u_cmd</P>
@@ -2711,7 +2699,7 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_19.xml
     <P Name="GotoTag">h_wheel</P>
     <PortProperties>
       <Port Type="out" Index="1">
-        <P Name="PropagatedSignals">q_true</P>
+        <P Name="PropagatedSignals">h_wheel</P>
       </Port>
     </PortProperties>
   </Block>
@@ -2721,7 +2709,7 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_19.xml
     <P Name="GotoTag">h_wheel</P>
     <PortProperties>
       <Port Type="out" Index="1">
-        <P Name="PropagatedSignals">q_true</P>
+        <P Name="PropagatedSignals">h_wheel</P>
       </Port>
     </PortProperties>
   </Block>
@@ -2731,7 +2719,7 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_19.xml
     <P Name="GotoTag">w_true</P>
     <PortProperties>
       <Port Type="out" Index="1">
-        <P Name="PropagatedSignals">q_true</P>
+        <P Name="PropagatedSignals">w_true</P>
       </Port>
     </PortProperties>
   </Block>
@@ -2741,7 +2729,7 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_19.xml
     <P Name="GotoTag">w_true</P>
     <PortProperties>
       <Port Type="out" Index="1">
-        <P Name="PropagatedSignals">q_true</P>
+        <P Name="PropagatedSignals">w_true</P>
       </Port>
     </PortProperties>
   </Block>
@@ -2751,7 +2739,7 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_19.xml
     <P Name="GotoTag">q_raw</P>
     <PortProperties>
       <Port Type="out" Index="1">
-        <P Name="PropagatedSignals">q_true</P>
+        <P Name="PropagatedSignals">q_raw</P>
       </Port>
     </PortProperties>
   </Block>
@@ -2761,7 +2749,7 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_19.xml
     <P Name="GotoTag">q_raw</P>
     <PortProperties>
       <Port Type="out" Index="1">
-        <P Name="PropagatedSignals">q_true</P>
+        <P Name="PropagatedSignals">q_raw</P>
       </Port>
     </PortProperties>
   </Block>
@@ -2771,7 +2759,7 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_19.xml
     <P Name="GotoTag">u_cmd</P>
     <PortProperties>
       <Port Type="out" Index="1">
-        <P Name="PropagatedSignals">q_true</P>
+        <P Name="PropagatedSignals">u_cmd</P>
       </Port>
     </PortProperties>
   </Block>
@@ -2791,13 +2779,13 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_19.xml
     <P Name="GotoTag">q_raw</P>
   </Block>
   <Block BlockType="Goto" Name="Goto7" SID="64">
-    <P Name="Position">[-75, 132, 0, 148]</P>
+    <P Name="Position">[-195, 132, -120, 148]</P>
     <P Name="ZOrder">43</P>
     <P Name="GotoTag">u_cmd</P>
   </Block>
   <Block BlockType="Integrator" Name="Int_h" SID="5">
     <PortCounts in="1" out="1"/>
-    <P Name="Position">[362, 175, 392, 205]</P>
+    <P Name="Position">[360, 175, 390, 205]</P>
     <P Name="ZOrder">5</P>
     <P Name="InitialCondition">sc.h0</P>
     <PortProperties>
@@ -2808,7 +2796,7 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_19.xml
   </Block>
   <Block BlockType="Integrator" Name="Int_q" SID="3">
     <PortCounts in="1" out="1"/>
-    <P Name="Position">[362, 55, 392, 85]</P>
+    <P Name="Position">[360, 55, 390, 85]</P>
     <P Name="ZOrder">3</P>
     <P Name="InitialCondition">sc.q0</P>
     <PortProperties>
@@ -2819,7 +2807,7 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_19.xml
   </Block>
   <Block BlockType="Integrator" Name="Int_w" SID="4">
     <PortCounts in="1" out="1"/>
-    <P Name="Position">[362, 115, 392, 145]</P>
+    <P Name="Position">[360, 115, 390, 145]</P>
     <P Name="ZOrder">4</P>
     <P Name="InitialCondition">sc.w0</P>
     <PortProperties>
@@ -2853,7 +2841,7 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_19.xml
   </Block>
   <Block BlockType="SubSystem" Name="QNorm" SID="2">
     <PortCounts in="1" out="1"/>
-    <P Name="Position">[662, 55, 742, 85]</P>
+    <P Name="Position">[660, 47, 735, 93]</P>
     <P Name="ZOrder">2</P>
     <P Name="ErrorFcn">Stateflow.Translate.translate</P>
     <P Name="PermitHierarchicalResolution">ExplicitOnly</P>
@@ -2869,17 +2857,20 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_19.xml
     <System Ref="system_2"/>
   </Block>
   <Block BlockType="Outport" Name="w_true" SID="21">
-    <P Name="Position">[782, 108, 812, 122]</P>
+    <P Name="Position">[780, 108, 810, 122]</P>
     <P Name="ZOrder">7</P>
+    <P Name="BackgroundColor">cyan</P>
   </Block>
   <Block BlockType="Outport" Name="q_true" SID="22">
-    <P Name="Position">[782, 63, 812, 77]</P>
+    <P Name="Position">[780, 63, 810, 77]</P>
     <P Name="ZOrder">8</P>
+    <P Name="BackgroundColor">cyan</P>
     <P Name="Port">2</P>
   </Block>
   <Block BlockType="Outport" Name="h_wheel" SID="23">
-    <P Name="Position">[782, 168, 812, 182]</P>
+    <P Name="Position">[780, 168, 810, 182]</P>
     <P Name="ZOrder">9</P>
+    <P Name="BackgroundColor">cyan</P>
     <P Name="Port">3</P>
   </Block>
   <Line>
@@ -2971,6 +2962,151 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_19.xml
     <P Name="Src">73#out:1</P>
     <P Name="Dst">1#in:1</P>
   </Line>
+  <Annotation SID="80">
+    <P Name="Name">A Note on &quot;u_cmd&quot;  (3x1, N m)
+Carries the wheel torque command</P>
+    <P Name="Position">[-152, 84, 5, 112]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-4</P>
+  </Annotation>
+  <Annotation SID="81">
+    <P Name="Name">A Note on &quot;w_true&quot;  (3x1, rad/s)
+true body rate</P>
+    <P Name="Position">[886, 101, 1027, 129]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-5</P>
+  </Annotation>
+  <Annotation SID="82">
+    <P Name="Name">&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body align=&quot;left&quot; style=&quot; font-family:&apos;Helvetica&apos;; font-size:10px; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;A Note on &amp;quot;q_true&amp;quot;&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;True attitude quaternion, unit norm.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</P>
+    <P Name="Position">[886, 56, 1043, 84]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="Interpreter">rich</P>
+    <P Name="ZOrder">-6</P>
+  </Annotation>
+  <Annotation SID="83">
+    <P Name="Name">h_wheel (3x1, N m s):
+total wheel angular momentum in body axes.</P>
+    <P Name="Position">[886, 161, 1086, 189]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-7</P>
+  </Annotation>
+  <Annotation SID="84">
+    <P Name="Name">PlantDyn (MATLAB Function, continuous)
+  Computes the time derivatives of the three states. It contains the
+  physics, the integrators turn derivatives into states.
+  Inputs
+    1. q_raw (4x1): attitude state straight from Int_q. Its norm may drift
+       slightly away from 1 during integration.
+    2. w (3x1, rad/s): body rate state from Int_w.
+    3. h (3x1, N m s): wheel momentum state from Int_h.
+    4. u_cmd (3x1, N m): commanded body torque from the controller.
+    Parameter sc: J (inertia, kg m^2), T_dist (N m).
+  Outputs and equations
+    1. q_dot = 0.5 * q_raw (x) [0; w] + 0.5 * (1 - |q_raw|^2) * q_raw
+       The first term is the quaternion kinematics. The second term is a
+       gentle correction that pulls |q_raw| back to 1, so the norm does not
+       drift over long runs.
+    2. w_dot = J \ ( -w x (J*w + h) + u_cmd + T_dist )
+       Euler&apos;s equation for a body carrying wheels. The term w x (J*w + h)
+       is the gyroscopic coupling of the total angular momentum (body plus
+       wheels).
+    3. h_dot = -u_cmd
+       To push the body with +u, the wheels must absorb -u, so their
+       momentum changes by -u. Momentum is conserved apart from T_dist.
+
+Int_q (Integrator, IC sc.q0 = [1;0;0;0])
+  Integrates q_dot into q_raw.
+  Input: q_dot (4x1). Output: q_raw (4x1).
+
+Int_w (Integrator, IC sc.w0 = [0.5; -0.3; 0.2] deg/s, stored in rad/s)
+  Integrates w_dot into the body rate w_true.
+  Input: w_dot (3x1). Output: w_true (3x1).
+
+Int_h (Integrator, IC sc.h0 = 0)
+  Integrates h_dot into the wheel momentum h_wheel.
+  Input: h_dot (3x1). Output: h_wheel (3x1).
+  Watch this signal against wheel.h_max (20 mN m s). The model does not
+  saturate the momentum, so values above h_max mean real wheels would
+  have saturated.</P>
+    <P Name="Position">[66, -475, 399, 8]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-8</P>
+  </Annotation>
+  <Annotation SID="85">
+    <P Name="Name">&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body align=&quot;left&quot; style=&quot; font-family:&apos;Helvetica&apos;; font-size:10px; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;QNorm (MATLAB Function, continuous)&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;  q_true = q_raw / |q_raw|, the clean unit quaternion used by the sensors&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;  and the plots.&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;  Input&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;    1. q_raw (4x1) from Int_q.&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;  Output&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;    1. q_true (4x1).&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;  Why a separate block: if PlantDyn produced q_true, Simulink would see&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;  u_cmd -&amp;gt; q_true as an instant path (MATLAB Function blocks are direct&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;  feedthrough). With the star tracker, MEKF and controller that closed an&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;  algebraic loop. QNorm depends only on the integrator state, so the&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;  loop is broken by Int_q, as it is physically.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</P>
+    <P Name="Position">[536, -173, 859, -15]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="Interpreter">rich</P>
+    <P Name="ZOrder">-9</P>
+  </Annotation>
+  <Connector>
+    <P Name="Annotation">80</P>
+    <P Name="Target">Block:64</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">81</P>
+    <P Name="Target">Block:21</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">82</P>
+    <P Name="Target">Block:22</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">83</P>
+    <P Name="Target">Block:23</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">84</P>
+    <P Name="Target">Block:1</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">85</P>
+    <P Name="Target">Block:2</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
 </System>
 
 __MWOPC_PART_BEGIN__ /simulink/systems/system_2.xml
@@ -3048,8 +3184,9 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_24.xml
 <?xml version="1.0" encoding="utf-8"?>
 <System>
   <P Name="Location">[-1, -8, 2561, 1393]</P>
+  <P Name="ZoomFactor">125</P>
   <Block BlockType="Inport" Name="w_true" SID="25">
-    <P Name="Position">[34, 23, 64, 37]</P>
+    <P Name="Position">[35, 23, 65, 37]</P>
     <P Name="ZOrder">17</P>
     <P Name="BackgroundColor">green</P>
     <PortProperties>
@@ -3059,7 +3196,7 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_24.xml
     </PortProperties>
   </Block>
   <Block BlockType="Inport" Name="q_true" SID="26">
-    <P Name="Position">[34, 238, 64, 252]</P>
+    <P Name="Position">[35, 238, 65, 252]</P>
     <P Name="ZOrder">18</P>
     <P Name="BackgroundColor">green</P>
     <P Name="Port">2</P>
@@ -3070,7 +3207,7 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_24.xml
     </PortProperties>
   </Block>
   <Block BlockType="DigitalClock" Name="Clock_st" SID="11">
-    <P Name="Position">[82, 345, 132, 365]</P>
+    <P Name="Position">[80, 345, 130, 365]</P>
     <P Name="ZOrder">11</P>
     <P Name="SampleTime">Ts_st</P>
   </Block>
@@ -3095,7 +3232,7 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_24.xml
     <System Ref="system_6"/>
   </Block>
   <Block BlockType="RandomNumber" Name="Noise_gyro_u" SID="8">
-    <P Name="Position">[94, 145, 124, 175]</P>
+    <P Name="Position">[95, 145, 125, 175]</P>
     <P Name="ZOrder">8</P>
     <P Name="Mean">zeros(3,1)</P>
     <P Name="Variance">ones(3,1)</P>
@@ -3103,7 +3240,7 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_24.xml
     <P Name="SampleTime">Ts_fsw</P>
   </Block>
   <Block BlockType="RandomNumber" Name="Noise_gyro_v" SID="7">
-    <P Name="Position">[94, 80, 124, 110]</P>
+    <P Name="Position">[95, 80, 125, 110]</P>
     <P Name="ZOrder">7</P>
     <P Name="Mean">zeros(3,1)</P>
     <P Name="Variance">ones(3,1)</P>
@@ -3111,7 +3248,7 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_24.xml
     <P Name="SampleTime">Ts_fsw</P>
   </Block>
   <Block BlockType="RandomNumber" Name="Noise_st" SID="10">
-    <P Name="Position">[84, 285, 114, 315]</P>
+    <P Name="Position">[85, 285, 115, 315]</P>
     <P Name="ZOrder">10</P>
     <P Name="Mean">zeros(3,1)</P>
     <P Name="Variance">ones(3,1)</P>
@@ -3139,22 +3276,22 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_24.xml
     <System Ref="system_9"/>
   </Block>
   <Block BlockType="Terminator" Name="Term_b_true" SID="16">
-    <P Name="Position">[376, 135, 396, 155]</P>
+    <P Name="Position">[410, 135, 430, 155]</P>
     <P Name="ZOrder">16</P>
   </Block>
   <Block BlockType="Outport" Name="w_meas" SID="27">
-    <P Name="Position">[376, 43, 406, 57]</P>
+    <P Name="Position">[405, 38, 435, 52]</P>
     <P Name="ZOrder">19</P>
     <P Name="BackgroundColor">cyan</P>
   </Block>
   <Block BlockType="Outport" Name="q_meas" SID="28">
-    <P Name="Position">[371, 253, 401, 267]</P>
+    <P Name="Position">[405, 253, 435, 267]</P>
     <P Name="ZOrder">20</P>
     <P Name="BackgroundColor">cyan</P>
     <P Name="Port">2</P>
   </Block>
   <Block BlockType="Outport" Name="t_meas" SID="29">
-    <P Name="Position">[371, 333, 401, 347]</P>
+    <P Name="Position">[405, 333, 435, 347]</P>
     <P Name="ZOrder">21</P>
     <P Name="BackgroundColor">cyan</P>
     <P Name="Port">3</P>
@@ -3217,14 +3354,281 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_24.xml
     <P Name="Src">9#out:2</P>
     <P Name="Dst">29#in:1</P>
   </Line>
+  <Annotation SID="86">
+    <P Name="Name">Noise_gyro_v (Random Number, Ts_fsw, seeds 101..103)
+  Unit white noise that becomes the gyro rate noise (angle random walk).
+ n_v (3x1): unit noise from Noise_gyro_v.</P>
+    <P Name="Position">[-333, 75, -12, 116]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-10</P>
+  </Annotation>
+  <Annotation SID="87">
+    <P Name="Name">w_true (3x1, rad/s): true body rate, sampled every 0.1 s.</P>
+    <P Name="Position">[-261, 23, -12, 38]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-11</P>
+  </Annotation>
+  <Annotation SID="88">
+    <P Name="Name">&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body align=&quot;left&quot; style=&quot; font-family:&apos;Helvetica&apos;; font-size:10px; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;A Note on &amp;quot;q_true&amp;quot;&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;True attitude quaternion, unit norm.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</P>
+    <P Name="Position">[-168, 231, -11, 259]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="Interpreter">rich</P>
+    <P Name="ZOrder">-12</P>
+  </Annotation>
+  <Annotation SID="89">
+    <P Name="Name">Noise_gyro_u (Random Number, Ts_fsw, seeds 104..106)
+  Unit white noise that drives the gyro bias random walk (rate random
+  walk).
+n_u (3x1): unit noise from Noise_gyro_u.</P>
+    <P Name="Position">[-317, 139, -12, 193]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-13</P>
+  </Annotation>
+  <Annotation SID="90">
+    <P Name="Name">Noise_gyro_v (Random Number, Ts_fsw, seeds 101..103)
+  Unit white noise that becomes the gyro rate noise (angle random walk).
+  Output -&gt; Gyro input 2.</P>
+    <P Name="Position">[507, -105, 828, -64]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-14</P>
+  </Annotation>
+  <Annotation SID="91">
+    <P Name="Name">Gyro (MATLAB Function, discrete, Ts_fsw = 0.1 s)
+  Three-axis rate gyro with a slowly drifting bias and white noise. This
+  is the standard Farrenkopf model, the same one the MEKF assumes.
+  Inputs
+    1. w_true (3x1, rad/s): true body rate, sampled every 0.1 s.
+    2. n_v (3x1): unit noise from Noise_gyro_v.
+    3. n_u (3x1): unit noise from Noise_gyro_u.
+    Parameter gyro: Ts, sigma_v (ARW, rad/sqrt(s), 0.15 deg/sqrt(h)),
+                    sigma_u (RRW, rad/s^1.5), b0 (initial bias, rad/s).
+  How it works (persistent b holds the current bias)
+    w_meas = w_true + b + sigma_v / sqrt(Ts) * n_v
+    b      = b + sigma_u * sqrt(Ts) * n_u      (bias for the next step)
+    sigma_v/sqrt(Ts) is the standard deviation of a rate sample averaged
+    over Ts. sigma_u*sqrt(Ts) is the bias step of a random walk over Ts.
+  Outputs
+    1. w_meas (3x1, rad/s): what the flight software sees.
+    2. b_true (3x1, rad/s): the true bias. Logged only, to judge the
+       MEKF&apos;s bias estimate. It goes to Term_b_true.</P>
+    <P Name="Position">[97, -278, 412, -42]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-15</P>
+  </Annotation>
+  <Annotation SID="92">
+    <P Name="Name">w_meas (3x1, rad/s): what the flight software sees,
+measured body rate</P>
+    <P Name="Position">[515, 31, 741, 59]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-16</P>
+  </Annotation>
+  <Annotation SID="93">
+    <P Name="Name">q_meas (3x1, rad/s): what the flight software sees,
+measured attitude</P>
+    <P Name="Position">[515, 246, 739, 274]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-17</P>
+  </Annotation>
+  <Annotation SID="94">
+    <P Name="Name">&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body align=&quot;left&quot; style=&quot; font-family:&apos;Helvetica&apos;; font-size:10px; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;n (3x1): unit noise from Noise_st&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</P>
+    <P Name="Position">[-156, 292, -11, 307]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="Interpreter">rich</P>
+    <P Name="ZOrder">-18</P>
+  </Annotation>
+  <Annotation SID="95">
+    <P Name="Name">&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body align=&quot;left&quot; style=&quot; font-family:&apos;Helvetica&apos;; font-size:10px; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;t (scalar, s): time from Clock_st&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</P>
+    <P Name="Position">[-156, 347, -17, 362]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="Interpreter">rich</P>
+    <P Name="ZOrder">-19</P>
+  </Annotation>
+  <Annotation SID="96">
+    <P Name="Name">&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body align=&quot;left&quot; style=&quot; font-family:&apos;Helvetica&apos;; font-size:10px; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;    Parameter st: sigma = [10; 10; 60] arcsec (in rad), 1-sigma noise&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;                  about body x, y, z. The boresight is +z, so the roll&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;                  about it is less accurate (60 arcsec).&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</P>
+    <P Name="Position">[-53, 431, 244, 472]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="Interpreter">rich</P>
+    <P Name="ZOrder">-20</P>
+  </Annotation>
+  <Annotation SID="97">
+    <P Name="Name">&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body align=&quot;left&quot; style=&quot; font-family:&apos;Helvetica&apos;; font-size:10px; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;  How it works&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;    q_meas = q_true (x) qfromrotvec(sigma .* n), normalized, sign flipped&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;    so the scalar part is &amp;gt;= 0. The error is a small random rotation in&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;    body axes, which is how real star tracker errors are specified.&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;  Outputs&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;    1. q_meas (4x1): measured attitude.&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;    2. t_meas (scalar, s): time of the measurement. The MEKF runs at&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;       10 Hz but measurements arrive at 5 Hz; held by the rate transition,&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;       q_meas looks the same for two MEKF steps. The MEKF compares t_meas&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;       with the last one it used, so it applies each measurement once.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</P>
+    <P Name="Position">[387, 441, 738, 573]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">cyan</P>
+    <P Name="Interpreter">rich</P>
+    <P Name="ZOrder">-21</P>
+  </Annotation>
+  <Annotation SID="98">
+    <P Name="Name">&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body align=&quot;left&quot; style=&quot; font-family:&apos;Helvetica&apos;; font-size:10px; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;t_meas (scalar, s): time of the measurement. The MEKF runs at&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;       10 Hz but measurements arrive at 5 Hz; held by the rate transition,&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;       q_meas looks the same for two MEKF steps. The MEKF compares t_meas&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;       with the last one it used, so it applies each measurement once.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</P>
+    <P Name="Position">[515, 313, 866, 367]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="Interpreter">rich</P>
+    <P Name="ZOrder">-22</P>
+  </Annotation>
+  <Annotation SID="99">
+    <P Name="Name">&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body align=&quot;left&quot; style=&quot; font-family:&apos;Helvetica&apos;; font-size:10px; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;b_true (3x1, rad/s): the true bias. Logged only, to judge the&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;       MEKF&apos;s bias estimate. It goes to Term_b_true.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</P>
+    <P Name="Position">[477, 131, 737, 159]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="Interpreter">rich</P>
+    <P Name="ZOrder">-23</P>
+  </Annotation>
+  <Connector>
+    <P Name="Annotation">87</P>
+    <P Name="Target">Block:25</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">88</P>
+    <P Name="Target">Block:26</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">86</P>
+    <P Name="Target">Block:7</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">89</P>
+    <P Name="Target">Block:8</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">91</P>
+    <P Name="Target">Block:6</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">92</P>
+    <P Name="Target">Block:27</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">93</P>
+    <P Name="Target">Block:28</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">94</P>
+    <P Name="Target">Block:10</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">95</P>
+    <P Name="Target">Block:11</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">96</P>
+    <P Name="Target">Block:9</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">97</P>
+    <P Name="Target">Block:9</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">98</P>
+    <P Name="Target">Block:29</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">99</P>
+    <P Name="Target">Block:16</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
 </System>
 
 __MWOPC_PART_BEGIN__ /simulink/systems/system_30.xml
 <?xml version="1.0" encoding="utf-8"?>
 <System>
   <P Name="Location">[-1, -8, 2561, 1393]</P>
+  <P Name="ZoomFactor">77</P>
   <Block BlockType="Inport" Name="w_meas" SID="31">
-    <P Name="Position">[-228, 33, -198, 47]</P>
+    <P Name="Position">[-505, 33, -475, 47]</P>
     <P Name="ZOrder">19</P>
     <P Name="BackgroundColor">green</P>
     <PortProperties>
@@ -3234,7 +3638,7 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_30.xml
     </PortProperties>
   </Block>
   <Block BlockType="Inport" Name="q_meas" SID="32">
-    <P Name="Position">[-228, 78, -198, 92]</P>
+    <P Name="Position">[-505, 78, -475, 92]</P>
     <P Name="ZOrder">20</P>
     <P Name="BackgroundColor">green</P>
     <P Name="Port">2</P>
@@ -3245,7 +3649,7 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_30.xml
     </PortProperties>
   </Block>
   <Block BlockType="Inport" Name="t_meas" SID="33">
-    <P Name="Position">[-228, 123, -198, 137]</P>
+    <P Name="Position">[-505, 123, -475, 137]</P>
     <P Name="ZOrder">21</P>
     <P Name="BackgroundColor">green</P>
     <P Name="Port">3</P>
@@ -3256,7 +3660,7 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_30.xml
     </PortProperties>
   </Block>
   <Block BlockType="Inport" Name="h" SID="34">
-    <P Name="Position">[-228, 168, -198, 182]</P>
+    <P Name="Position">[-505, 168, -475, 182]</P>
     <P Name="ZOrder">22</P>
     <P Name="BackgroundColor">green</P>
     <P Name="Port">4</P>
@@ -3267,13 +3671,13 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_30.xml
     </PortProperties>
   </Block>
   <Block BlockType="DigitalClock" Name="Clock_fsw" SID="12">
-    <P Name="Position">[-243, 395, -193, 415]</P>
+    <P Name="Position">[-195, -535, -145, -515]</P>
     <P Name="ZOrder">12</P>
     <P Name="SampleTime">Ts_fsw</P>
   </Block>
   <Block BlockType="SubSystem" Name="Controller" SID="15">
     <PortCounts in="7" out="1"/>
-    <P Name="Position">[382, 283, 542, 437]</P>
+    <P Name="Position">[825, -607, 960, -193]</P>
     <P Name="ZOrder">15</P>
     <P Name="ErrorFcn">Stateflow.Translate.translate</P>
     <P Name="PermitHierarchicalResolution">ExplicitOnly</P>
@@ -3289,153 +3693,172 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_30.xml
     <System Ref="system_15"/>
   </Block>
   <Block BlockType="From" Name="From1" SID="47">
-    <P Name="Position">[275, 393, 350, 407]</P>
+    <P Name="Position">[690, -287, 765, -273]</P>
     <P Name="ZOrder">31</P>
+    <P Name="BackgroundColor">[1.000000, 0.333333, 0.498039]</P>
     <P Name="GotoTag">w_ref</P>
     <PortProperties>
       <Port Type="out" Index="1">
-        <P Name="PropagatedSignals">q_true</P>
+        <P Name="PropagatedSignals">w_ref</P>
       </Port>
     </PortProperties>
   </Block>
   <Block BlockType="From" Name="From10" SID="62">
-    <P Name="Position">[275, 353, 350, 367]</P>
+    <P Name="Position">[690, -407, 765, -393]</P>
     <P Name="ZOrder">46</P>
+    <P Name="BackgroundColor">[0.666667, 0.666667, 1.000000]</P>
     <P Name="GotoTag">h</P>
     <PortProperties>
       <Port Type="out" Index="1">
-        <P Name="PropagatedSignals">q_true</P>
+        <P Name="PropagatedSignals">h_wheel</P>
       </Port>
     </PortProperties>
   </Block>
   <Block BlockType="From" Name="From2" SID="44">
-    <P Name="Position">[275, 373, 350, 387]</P>
+    <P Name="Position">[690, -347, 765, -333]</P>
     <P Name="ZOrder">28</P>
+    <P Name="BackgroundColor">[0.333333, 0.333333, 1.000000]</P>
     <P Name="GotoTag">q_ref</P>
     <PortProperties>
       <Port Type="out" Index="1">
-        <P Name="PropagatedSignals">q_true</P>
+        <P Name="PropagatedSignals">q_ref</P>
       </Port>
     </PortProperties>
   </Block>
   <Block BlockType="From" Name="From3" SID="49">
-    <P Name="Position">[275, 413, 350, 427]</P>
+    <P Name="Position">[690, -227, 765, -213]</P>
     <P Name="ZOrder">33</P>
+    <P Name="BackgroundColor">[0.333333, 0.666667, 0.498039]</P>
     <P Name="GotoTag">wdot_ref</P>
     <PortProperties>
       <Port Type="out" Index="1">
-        <P Name="PropagatedSignals">q_true</P>
+        <P Name="PropagatedSignals">wdot_ref</P>
       </Port>
     </PortProperties>
   </Block>
   <Block BlockType="From" Name="From4" SID="51">
-    <P Name="Position">[275, 333, 350, 347]</P>
+    <P Name="Position">[690, -467, 765, -453]</P>
     <P Name="ZOrder">35</P>
+    <P Name="BackgroundColor">[0.666667, 1.000000, 1.000000]</P>
     <P Name="GotoTag">w_meas</P>
     <PortProperties>
       <Port Type="out" Index="1">
-        <P Name="PropagatedSignals">q_true</P>
+        <P Name="PropagatedSignals">w_meas</P>
       </Port>
     </PortProperties>
   </Block>
   <Block BlockType="From" Name="From5" SID="52">
-    <P Name="Position">[50, 158, 125, 172]</P>
+    <P Name="Position">[35, 43, 110, 57]</P>
     <P Name="ZOrder">36</P>
+    <P Name="BackgroundColor">[0.666667, 1.000000, 1.000000]</P>
     <P Name="GotoTag">w_meas</P>
     <PortProperties>
       <Port Type="out" Index="1">
-        <P Name="PropagatedSignals">q_true</P>
+        <P Name="PropagatedSignals">w_meas</P>
       </Port>
     </PortProperties>
   </Block>
   <Block BlockType="From" Name="From6" SID="54">
-    <P Name="Position">[275, 293, 350, 307]</P>
+    <P Name="Position">[690, -587, 765, -573]</P>
     <P Name="ZOrder">38</P>
+    <P Name="BackgroundColor">[0.666667, 1.000000, 0.000000]</P>
     <P Name="GotoTag">q_est</P>
     <PortProperties>
       <Port Type="out" Index="1">
-        <P Name="PropagatedSignals">q_true</P>
+        <P Name="PropagatedSignals">q_est</P>
       </Port>
     </PortProperties>
   </Block>
   <Block BlockType="From" Name="From7" SID="56">
-    <P Name="Position">[275, 313, 350, 327]</P>
+    <P Name="Position">[690, -527, 765, -513]</P>
     <P Name="ZOrder">40</P>
+    <P Name="BackgroundColor">[1.000000, 0.333333, 0.000000]</P>
     <P Name="GotoTag">b_est</P>
     <PortProperties>
       <Port Type="out" Index="1">
-        <P Name="PropagatedSignals">q_true</P>
+        <P Name="PropagatedSignals">b_est</P>
       </Port>
     </PortProperties>
   </Block>
   <Block BlockType="From" Name="From8" SID="58">
-    <P Name="Position">[50, 193, 125, 207]</P>
+    <P Name="Position">[35, 78, 110, 92]</P>
     <P Name="ZOrder">42</P>
+    <P Name="BackgroundColor">[0.666667, 0.333333, 0.498039]</P>
     <P Name="GotoTag">q_meas</P>
     <PortProperties>
       <Port Type="out" Index="1">
-        <P Name="PropagatedSignals">q_true</P>
+        <P Name="PropagatedSignals">q_meas</P>
       </Port>
     </PortProperties>
   </Block>
   <Block BlockType="From" Name="From9" SID="60">
-    <P Name="Position">[50, 228, 125, 242]</P>
+    <P Name="Position">[35, 113, 110, 127]</P>
     <P Name="ZOrder">44</P>
+    <P Name="BackgroundColor">[0.333333, 0.666667, 0.000000]</P>
     <P Name="GotoTag">t_meas</P>
     <PortProperties>
       <Port Type="out" Index="1">
-        <P Name="PropagatedSignals">q_true</P>
+        <P Name="PropagatedSignals">t_meas</P>
       </Port>
     </PortProperties>
   </Block>
   <Block BlockType="Goto" Name="Goto1" SID="46">
-    <P Name="Position">[70, 397, 145, 413]</P>
+    <P Name="Position">[120, -533, 195, -517]</P>
     <P Name="ZOrder">30</P>
+    <P Name="BackgroundColor">[1.000000, 0.333333, 0.498039]</P>
     <P Name="GotoTag">w_ref</P>
   </Block>
   <Block BlockType="Goto" Name="Goto2" SID="45">
-    <P Name="Position">[70, 372, 145, 388]</P>
+    <P Name="Position">[120, -558, 195, -542]</P>
     <P Name="ZOrder">29</P>
+    <P Name="BackgroundColor">[0.333333, 0.333333, 1.000000]</P>
     <P Name="GotoTag">q_ref</P>
   </Block>
   <Block BlockType="Goto" Name="Goto3" SID="48">
-    <P Name="Position">[70, 422, 145, 438]</P>
+    <P Name="Position">[120, -508, 195, -492]</P>
     <P Name="ZOrder">32</P>
+    <P Name="BackgroundColor">[0.333333, 0.666667, 0.498039]</P>
     <P Name="GotoTag">wdot_ref</P>
   </Block>
   <Block BlockType="Goto" Name="Goto4" SID="50">
-    <P Name="Position">[-170, 32, -95, 48]</P>
+    <P Name="Position">[-445, 32, -370, 48]</P>
     <P Name="ZOrder">34</P>
+    <P Name="BackgroundColor">[0.666667, 1.000000, 1.000000]</P>
     <P Name="GotoTag">w_meas</P>
   </Block>
   <Block BlockType="Goto" Name="Goto5" SID="53">
-    <P Name="Position">[390, 147, 465, 163]</P>
+    <P Name="Position">[375, 32, 450, 48]</P>
     <P Name="ZOrder">37</P>
+    <P Name="BackgroundColor">[0.666667, 1.000000, 0.000000]</P>
     <P Name="GotoTag">q_est</P>
   </Block>
   <Block BlockType="Goto" Name="Goto6" SID="55">
-    <P Name="Position">[390, 177, 465, 193]</P>
+    <P Name="Position">[375, 62, 450, 78]</P>
     <P Name="ZOrder">39</P>
+    <P Name="BackgroundColor">[1.000000, 0.333333, 0.000000]</P>
     <P Name="GotoTag">b_est</P>
   </Block>
   <Block BlockType="Goto" Name="Goto7" SID="57">
-    <P Name="Position">[-170, 77, -95, 93]</P>
+    <P Name="Position">[-445, 77, -370, 93]</P>
     <P Name="ZOrder">41</P>
+    <P Name="BackgroundColor">[0.666667, 0.333333, 0.498039]</P>
     <P Name="GotoTag">q_meas</P>
   </Block>
   <Block BlockType="Goto" Name="Goto8" SID="59">
-    <P Name="Position">[-170, 122, -95, 138]</P>
+    <P Name="Position">[-445, 122, -370, 138]</P>
     <P Name="ZOrder">43</P>
+    <P Name="BackgroundColor">[0.333333, 0.666667, 0.000000]</P>
     <P Name="GotoTag">t_meas</P>
   </Block>
   <Block BlockType="Goto" Name="Goto9" SID="61">
-    <P Name="Position">[-170, 167, -95, 183]</P>
+    <P Name="Position">[-445, 167, -370, 183]</P>
     <P Name="ZOrder">45</P>
+    <P Name="BackgroundColor">[0.666667, 0.666667, 1.000000]</P>
     <P Name="GotoTag">h</P>
   </Block>
   <Block BlockType="SubSystem" Name="Guidance" SID="13">
     <PortCounts in="1" out="3"/>
-    <P Name="Position">[-120, 365, 20, 445]</P>
+    <P Name="Position">[-70, -565, 70, -485]</P>
     <P Name="ZOrder">13</P>
     <P Name="ErrorFcn">Stateflow.Translate.translate</P>
     <P Name="PermitHierarchicalResolution">ExplicitOnly</P>
@@ -3458,7 +3881,7 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_30.xml
   </Block>
   <Block BlockType="SubSystem" Name="MEKF" SID="14">
     <PortCounts in="3" out="4"/>
-    <P Name="Position">[142, 144, 302, 256]</P>
+    <P Name="Position">[125, 29, 285, 141]</P>
     <P Name="ZOrder">14</P>
     <P Name="ErrorFcn">Stateflow.Translate.translate</P>
     <P Name="PermitHierarchicalResolution">ExplicitOnly</P>
@@ -3483,15 +3906,15 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_30.xml
     <System Ref="system_14"/>
   </Block>
   <Block BlockType="Terminator" Name="Term_resid" SID="18">
-    <P Name="Position">[388, 235, 408, 255]</P>
+    <P Name="Position">[375, 120, 395, 140]</P>
     <P Name="ZOrder">18</P>
   </Block>
   <Block BlockType="Terminator" Name="Term_sig_att" SID="17">
-    <P Name="Position">[433, 205, 453, 225]</P>
+    <P Name="Position">[420, 90, 440, 110]</P>
     <P Name="ZOrder">17</P>
   </Block>
   <Block BlockType="Outport" Name="u_cmd" SID="35">
-    <P Name="Position">[582, 353, 612, 367]</P>
+    <P Name="Position">[1020, -407, 1050, -393]</P>
     <P Name="ZOrder">23</P>
     <P Name="BackgroundColor">cyan</P>
   </Block>
@@ -3626,6 +4049,449 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_30.xml
     <P Name="Src">62#out:1</P>
     <P Name="Dst">15#in:4</P>
   </Line>
+  <Annotation SID="110">
+    <P Name="Name">sig_att (3x1, rad): 
+1-sigma attitude uncertainty per body axis,
+       sqrt of the diagonal of P(1:3,1:3). 
+If the filter is consistent,
+the true error stays within +/- 3*sig_att about 99% of the time.</P>
+    <P Name="Position">[585, 90, 785, 171]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="FixedHeight">on</P>
+    <P Name="FixedWidth">on</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-1</P>
+  </Annotation>
+  <Annotation SID="101">
+    <P Name="Name">q_ref (4x1): reference attitude</P>
+    <P Name="Position">[225, -557, 358, -542]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-2</P>
+  </Annotation>
+  <Annotation SID="100">
+    <P Name="Name">Guidance (MATLAB Function, discrete, Ts_fsw)
+  Generates the attitude the spacecraft should have at time t: hold
+  guid.q0, then one smooth eigen-axis slew, then hold the final attitude.
+  Inputs
+    1. t (scalar, s) from Clock_fsw.
+    Parameter guid: q0 (start attitude), t_slew = 100 s (start),
+                    T_slew = 150 s (duration), angle = 45 deg,
+                    axis = [1 2 3]/|[1 2 3]| (body axis of the slew).
+  How it works
+    tau = (t - t_slew)/T_slew clamped to [0, 1]
+    angle(t) = angle * (1 - cos(pi*tau)) / 2
+    The (1 - cos) profile starts and ends with zero rate and has a smooth
+    rate in between, so the controller is not kicked at the ends.
+    rate = angle * pi/(2*T_slew) * sin(pi*tau)       (during the slew)
+    acc  = angle * pi^2/(2*T_slew^2) * cos(pi*tau)   (during the slew)
+    q_ref    = q0 (x) qfromrotvec(axis * angle(t))
+    w_ref    = axis * rate
+    wdot_ref = axis * acc
+  Outputs
+    1. q_ref (4x1): reference attitude.
+    2. w_ref (3x1, rad/s): reference body rate.
+    3. wdot_ref (3x1, rad/s^2): reference angular acceleration, used as a
+       torque feedforward.</P>
+    <P Name="Position">[-200, -429, 200, -128]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="FixedWidth">on</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-3</P>
+  </Annotation>
+  <Annotation SID="102">
+    <P Name="Name">w_ref (3x1, rad/s): reference body rate</P>
+    <P Name="Position">[225, -533, 396, -518]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-24</P>
+  </Annotation>
+  <Annotation SID="103">
+    <P Name="Name">&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body align=&quot;left&quot; style=&quot; font-family:&apos;Helvetica&apos;; font-size:10px; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;wdot_ref (3x1, rad/s^2):&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;reference angular acceleration, &lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;used as a torque feedforward&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</P>
+    <P Name="Position">[225, -509, 367, -468]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="Interpreter">rich</P>
+    <P Name="ZOrder">-25</P>
+  </Annotation>
+  <Annotation SID="104">
+    <P Name="Name">MEKF (MATLAB Function, discrete, Ts_fsw)
+  Multiplicative Extended Kalman Filter. Estimates the attitude q_est and
+  the gyro bias b_est by blending the gyro (fast, smooth, drifts) with the
+  star tracker (slow, noisy, no drift). The math is in mekf_update.m and
+  mekf_propagate.m; this block only stores the filter state between steps
+  (persistent q, b, P, t_last, z) and calls them.
+  Inputs
+    1. w_meas (3x1, rad/s): gyro measurement, used to propagate.
+    2. q_meas (4x1): star tracker measurement, used to correct.
+    3. t_meas (scalar, s): time tag of q_meas. A measurement is used only
+       when t_meas is newer than the last one used.
+    Parameter ekf: Ts, sigma_v, sigma_u (process noise, matched to the
+       gyro), sigma_st (measurement noise, matched to the star tracker),
+       q0 (initial estimate, 1 deg off the truth on purpose), b0 = 0
+       (initial bias estimate), P0 (initial covariance: 2 deg per axis on
+       attitude, 0.1 deg/s on bias).
+  Why &quot;multiplicative&quot;: a quaternion has 4 numbers but only 3 degrees of
+  freedom, and it must keep unit norm. So the filter keeps the full q
+  outside the covariance, and estimates a small 3-component attitude
+  error dtheta instead, with q_true = q_est (x) dq(dtheta). The error
+  state is x = [dtheta; db] (6x1), covariance P (6x6).
+  Each 10 Hz step:
+    a) Update, only if a new star tracker sample arrived (mekf_update.m):
+         dq = q_est* (x) q_meas         rotation from estimate to measure
+         z  = 2 * vector part of dq      residual (small angle, rad)
+         H  = [I3 0]                     the tracker measures dtheta only
+         K  = P H&apos; (H P H&apos; + R)^-1       Kalman gain, R = diag(sigma_st^2)
+         dx = K z
+         q_est = q_est (x) qfromrotvec(dx(1:3))    &quot;reset&quot;: fold the
+         b_est = b_est + dx(4:6)                    error into the state
+         P = (I - K H) P (I - K H)&apos; + K R K&apos;        Joseph form, keeps P
+                                                    symmetric and positive
+    b) Output q_est, b_est, sig_att, resid for this time step.
+    c) Propagate to the next step with the gyro (mekf_propagate.m):
+         w = w_meas - b_est              bias-corrected rate
+         q_est = q_est (x) qfromrotvec(w * Ts)
+         F = [-[w x]  -I3; 0  0]         error dynamics
+         Phi = I + F Ts + (F Ts)^2 / 2   transition matrix
+         Qd from sigma_v and sigma_u     discrete process noise
+         P = Phi P Phi&apos; + Qd
+  Outputs
+    1. q_est (4x1): estimated attitude.
+    2. b_est (3x1, rad/s): estimated gyro bias.
+    3. sig_att (3x1, rad): 1-sigma attitude uncertainty per body axis,
+       sqrt of the diagonal of P(1:3,1:3). If the filter is consistent,
+       the true error stays within +/- 3*sig_att about 99% of the time.
+       Logged only, goes to Term_sig_att.
+    4. resid (3x1, rad): last residual z. Should look like zero-mean
+       noise about the size of sigma_st. Logged only, goes to Term_resid.
+
+Term_sig_att, Term_resid (Terminators)
+  Give the logged-only outputs a destination. No effect.</P>
+    <P Name="Position">[78, 189, 478, 867]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="FixedWidth">on</P>
+    <P Name="BackgroundColor">cyan</P>
+    <P Name="ZOrder">-26</P>
+  </Annotation>
+  <Annotation SID="105">
+    <P Name="Name">w_meas (3x1, rad/s): 
+gyro measurement, used to propagate</P>
+    <P Name="Position">[-162, -5, 9, 23]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-27</P>
+  </Annotation>
+  <Annotation SID="106">
+    <P Name="Name">q_meas (4x1): 
+star tracker measurement, used to correct</P>
+    <P Name="Position">[-167, 75, 20, 103]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-28</P>
+  </Annotation>
+  <Annotation SID="107">
+    <P Name="Name">t_meas (scalar, s): 
+time tag of q_meas. 
+A measurement is used only when t_meas 
+is newer than the last one used.</P>
+    <P Name="Position">[-172, 129, 20, 183]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-29</P>
+  </Annotation>
+  <Annotation SID="108">
+    <P Name="Name">q_est (4x1): 
+estimated attitude</P>
+    <P Name="Position">[446, -10, 526, 18]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-30</P>
+  </Annotation>
+  <Annotation SID="109">
+    <P Name="Name">b_est (3x1, rad/s): 
+estimated gyro bias</P>
+    <P Name="Position">[491, 60, 579, 88]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-31</P>
+  </Annotation>
+  <Annotation SID="111">
+    <P Name="Name">resid (3x1, rad): 
+last residual z. 
+Should look like zero-mean noise 
+about the size of sigma_st. 
+Logged only, goes to Term_resid.</P>
+    <P Name="Position">[585, 207, 735, 278]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="FixedHeight">on</P>
+    <P Name="FixedWidth">on</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-32</P>
+  </Annotation>
+  <Annotation SID="112">
+    <P Name="Name">&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body align=&quot;left&quot; style=&quot; font-family:&apos;Helvetica&apos;; font-size:10px; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;Controller (MATLAB Function, discrete, Ts_fsw)&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;  Quaternion feedback PD controller with gyroscopic compensation and&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;  feedforward. It uses only flight software quantities (estimates and&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;  measurements), never the truth.&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;  Inputs&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;    1. q_est (4x1): estimated attitude from MEKF.&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;    2. b_est (3x1, rad/s): estimated gyro bias from MEKF.&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;    3. w_meas (3x1, rad/s): gyro measurement.&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;    4. h (3x1, N m s): wheel momentum.&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;    5. q_ref (4x1): reference attitude from Guidance.&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;    6. w_ref (3x1, rad/s): reference rate from Guidance.&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;    7. wdot_ref (3x1, rad/s^2): reference acceleration from Guidance.&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;    &lt;/span&gt;&lt;span style=&quot; font-size:10px; font-weight:600;&quot;&gt;Parameters ctrl: Kp, Kd (3x1 gains per axis), u_max (torque limit);&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px; font-weight:600;&quot;&gt;               sc: J (inertia)&lt;/span&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;.&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;  How it works&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;    w  = w_meas - b_est                  best estimate of the body rate&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;    qe = q_ref* (x) q_est                attitude error, body frame,&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;                                         sign flipped so qe(1) &amp;gt;= 0&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;    we = w - w_ref                       rate error&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;    u  = -Kp .* qe(2:4) - Kd .* we       PD on attitude and rate error&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;         + w x (J*w + h)                 cancels the gyroscopic coupling&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;         + J * wdot_ref                  feedforward for the slew&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;    u_cmd = u clamped to +/- u_max (2 mN m per wheel)&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;  Gains: for small angles the vector part of qe is about half the error&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;  angle, so each axis behaves like J*th_dd = -Kp*th/2 - Kd*th_d. With&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;  Kp = 2*J*wn^2 and Kd = 2*zeta*wn*J this gives a natural frequency&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;  wn = 0.2 rad/s and damping zeta = 0.8 (set in cubesat_params.m).&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;  Output&lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;    1. u_cmd (3x1, N m): torque on the body, sent to the Plant.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</P>
+    <P Name="Position">[835, -149, 1235, 230]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="FixedWidth">on</P>
+    <P Name="BackgroundColor">cyan</P>
+    <P Name="Interpreter">rich</P>
+    <P Name="ZOrder">-33</P>
+  </Annotation>
+  <Annotation SID="113">
+    <P Name="Name">q_est (4x1): 
+estimated attitude from MEKF</P>
+    <P Name="Position">[464, -594, 597, -566]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-34</P>
+  </Annotation>
+  <Annotation SID="114">
+    <P Name="Name">b_est (3x1, rad/s): 
+estimated gyro bias from MEKF</P>
+    <P Name="Position">[464, -534, 605, -506]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-35</P>
+  </Annotation>
+  <Annotation SID="115">
+    <P Name="Name">w_meas (3x1, rad/s): 
+gyro measurement</P>
+    <P Name="Position">[464, -474, 561, -446]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-36</P>
+  </Annotation>
+  <Annotation SID="116">
+    <P Name="Name">h (3x1, N m s): 
+wheel momentum</P>
+    <P Name="Position">[464, -414, 544, -386]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-37</P>
+  </Annotation>
+  <Annotation SID="117">
+    <P Name="Name">q_ref (4x1): 
+reference attitude from Guidance</P>
+    <P Name="Position">[461, -354, 608, -326]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-38</P>
+  </Annotation>
+  <Annotation SID="118">
+    <P Name="Name">w_ref (3x1, rad/s): 
+reference rate from Guidance</P>
+    <P Name="Position">[461, -294, 593, -266]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-39</P>
+  </Annotation>
+  <Annotation SID="119">
+    <P Name="Name">wdot_ref (3x1, rad/s^2): 
+reference acceleration from Guidance</P>
+    <P Name="Position">[461, -234, 629, -206]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-40</P>
+  </Annotation>
+  <Annotation SID="120">
+    <P Name="Name">&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body align=&quot;left&quot; style=&quot; font-family:&apos;Helvetica&apos;; font-size:10px; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;u_cmd (3x1, N m): &lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;torque on the body, &lt;/span&gt;&lt;/p&gt;
+&lt;p align=&quot;left&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:10px;&quot;&gt;sent to the Plant&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</P>
+    <P Name="Position">[1095, -421, 1184, -380]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="Interpreter">rich</P>
+    <P Name="ZOrder">-41</P>
+  </Annotation>
+  <Connector>
+    <P Name="Annotation">100</P>
+    <P Name="Target">Block:13</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">103</P>
+    <P Name="Target">Block:48</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">102</P>
+    <P Name="Target">Block:46</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">101</P>
+    <P Name="Target">Block:45</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">104</P>
+    <P Name="Target">Block:14</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">105</P>
+    <P Name="Target">Block:52</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">106</P>
+    <P Name="Target">Block:58</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">107</P>
+    <P Name="Target">Block:60</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">108</P>
+    <P Name="Target">Block:53</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">109</P>
+    <P Name="Target">Block:55</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">110</P>
+    <P Name="Target">Block:17</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">111</P>
+    <P Name="Target">Block:18</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">112</P>
+    <P Name="Target">Block:15</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">113</P>
+    <P Name="Target">Block:54</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">114</P>
+    <P Name="Target">Block:56</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">115</P>
+    <P Name="Target">Block:51</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">116</P>
+    <P Name="Target">Block:62</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">117</P>
+    <P Name="Target">Block:44</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">118</P>
+    <P Name="Target">Block:47</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">119</P>
+    <P Name="Target">Block:49</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">120</P>
+    <P Name="Target">Block:35</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
 </System>
 
 __MWOPC_PART_BEGIN__ /simulink/systems/system_6.xml
@@ -3849,10 +4715,10 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_root.xml
   <P Name="Open">on</P>
   <P Name="ZoomFactor">150</P>
   <P Name="ReportName">simulink-default.rpt</P>
-  <P Name="SIDHighWatermark">73</P>
+  <P Name="SIDHighWatermark">120</P>
   <Block BlockType="SubSystem" Name="FSW" SID="30">
     <PortCounts in="4" out="1"/>
-    <P Name="Position">[547, 178, 632, 262]</P>
+    <P Name="Position">[545, 178, 630, 262]</P>
     <P Name="ZOrder">21</P>
     <P Name="ContentPreviewEnabled">on</P>
     <PortProperties>
@@ -3865,6 +4731,7 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_root.xml
   <Block BlockType="From" Name="From" SID="37">
     <P Name="Position">[325, 323, 400, 337]</P>
     <P Name="ZOrder">23</P>
+    <P Name="BackgroundColor">green</P>
     <P Name="GotoTag">u_cmd</P>
     <PortProperties>
       <Port Type="out" Index="1">
@@ -3905,6 +4772,7 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_root.xml
   <Block BlockType="Goto" Name="Goto" SID="36">
     <P Name="Position">[675, 212, 750, 228]</P>
     <P Name="ZOrder">22</P>
+    <P Name="BackgroundColor">green</P>
     <P Name="GotoTag">u_cmd</P>
   </Block>
   <Block BlockType="Goto" Name="Goto1" SID="38">
@@ -3924,7 +4792,7 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_root.xml
   </Block>
   <Block BlockType="SubSystem" Name="Plant" SID="19">
     <PortCounts in="1" out="3"/>
-    <P Name="Position">[422, 298, 507, 362]</P>
+    <P Name="Position">[420, 298, 505, 362]</P>
     <P Name="ZOrder">19</P>
     <P Name="ContentPreviewEnabled">on</P>
     <PortProperties>
@@ -3942,7 +4810,7 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_root.xml
   </Block>
   <Block BlockType="SubSystem" Name="Sensors" SID="24">
     <PortCounts in="2" out="3"/>
-    <P Name="Position">[277, 178, 372, 242]</P>
+    <P Name="Position">[275, 178, 370, 242]</P>
     <P Name="ZOrder">20</P>
     <P Name="ContentPreviewEnabled">on</P>
     <PortProperties>
@@ -4013,6 +4881,66 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_root.xml
     <P Name="Src">43#out:1</P>
     <P Name="Dst">24#in:1</P>
   </Line>
+  <Annotation SID="76">
+    <P Name="Name">A Note on &quot;u_cmd&quot;  (3x1, N m)
+Carries the wheel torque command</P>
+    <P Name="Position">[680, 238, 837, 266]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-1</P>
+  </Annotation>
+  <Annotation SID="77">
+    <P Name="Name">A Note on &quot;h_wheel&quot;
+Carries the wheel momentum</P>
+    <P Name="Position">[684, 367, 816, 395]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-1</P>
+  </Annotation>
+  <Annotation SID="78">
+    <P Name="Name">A Note on &quot;q_true&quot;
+Carries the true attitude</P>
+    <P Name="Position">[684, 324, 790, 352]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-2</P>
+  </Annotation>
+  <Annotation SID="79">
+    <P Name="Name">A Note on &quot;w_true&quot;
+Carries the true body rate</P>
+    <P Name="Position">[680, 281, 795, 309]</P>
+    <P Name="InternalMargins">[0, 0, 0, 0]</P>
+    <P Name="BackgroundColor">yellow</P>
+    <P Name="ZOrder">-3</P>
+  </Annotation>
+  <Connector>
+    <P Name="Annotation">76</P>
+    <P Name="Target">Block:36</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">77</P>
+    <P Name="Target">Block:38</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">78</P>
+    <P Name="Target">Block:40</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
+  <Connector>
+    <P Name="Annotation">79</P>
+    <P Name="Target">Block:42</P>
+    <P Name="MarkupType">model</P>
+    <P Name="StrokeWidth">2</P>
+    <P Name="Color">[0.000000, 0.000000, 0.700000]</P>
+  </Connector>
 </System>
 
 __MWOPC_PART_BEGIN__ /simulink/windowsInfo.xml
@@ -4033,7 +4961,7 @@ __MWOPC_PART_BEGIN__ /simulink/windowsInfo.xml
       <Object PropName="ExplorerBarInfo" ObjectID="4" ClassName="Simulink.ExplorerBarInfo">
         <P Name="Visible" Class="logical">1</P>
       </Object>
-      <Array PropName="EditorsInfo" Type="Simulink.EditorInfo" Dimension="1*9">
+      <Array PropName="EditorsInfo" Type="Simulink.EditorInfo" Dimension="1*10">
         <Object ObjectID="5">
           <P Name="IsActive" Class="logical">1</P>
           <P Name="IsTabbed" Class="logical">1</P>
@@ -4041,80 +4969,30 @@ __MWOPC_PART_BEGIN__ /simulink/windowsInfo.xml
           <P Name="LoadSaveID" Class="char">0</P>
           <P Name="Extents" Class="double">[2458.0, 1165.0]</P>
           <P Name="ZoomFactor" Class="double">1.5</P>
-          <P Name="Offset" Class="double">[-176.66666666666677, -74.599999999999966]</P>
-          <P Name="SceneRectInView" Class="double">[-176.66666666666677, -74.599999999999966, 1638.6666666666667, 776.66666666666663]</P>
+          <P Name="Offset" Class="double">[-176.66666666666674, -74.599999999999966]</P>
+          <P Name="SceneRectInView" Class="double">[-176.66666666666674, -74.599999999999966, 1638.6666666666667, 776.66666666666663]</P>
         </Object>
         <Object ObjectID="6">
           <P Name="IsActive" Class="logical">0</P>
           <P Name="IsTabbed" Class="logical">0</P>
           <P Name="ViewObjType" Class="char">SimulinkSubsys</P>
-          <P Name="LoadSaveID" Class="char">30</P>
+          <P Name="LoadSaveID" Class="char">24</P>
           <P Name="Extents" Class="double">[2458.0, 1165.0]</P>
-          <P Name="ZoomFactor" Class="double">1.0</P>
-          <P Name="Offset" Class="double">[-943.5078125, -278.58333333333348]</P>
-          <P Name="SceneRectInView" Class="double">[-943.5078125, -278.58333333333348, 2458.0, 1165.0]</P>
+          <P Name="ZoomFactor" Class="double">1.25</P>
+          <P Name="Offset" Class="double">[-776.89609375, -138.32500068454561]</P>
+          <P Name="SceneRectInView" Class="double">[-776.89609375, -138.32500068454561, 1966.4, 932.0]</P>
         </Object>
         <Object ObjectID="7">
           <P Name="IsActive" Class="logical">0</P>
           <P Name="IsTabbed" Class="logical">0</P>
-          <P Name="ViewObjType" Class="char">SimulinkSubsys</P>
-          <P Name="LoadSaveID" Class="char">19</P>
+          <P Name="ViewObjType" Class="char">StudioAdapterBlock</P>
+          <P Name="LoadSaveID" Class="char">13</P>
           <P Name="Extents" Class="double">[2458.0, 1165.0]</P>
           <P Name="ZoomFactor" Class="double">1.0</P>
-          <P Name="Offset" Class="double">[-897.421875, -457.0]</P>
-          <P Name="SceneRectInView" Class="double">[-897.421875, -457.0, 2458.0, 1165.0]</P>
+          <P Name="Offset" Class="double">[0.0, 0.0]</P>
+          <P Name="SceneRectInView" Class="double">[0.0, 0.0, 0.0, 0.0]</P>
         </Object>
         <Object ObjectID="8">
-          <P Name="IsActive" Class="logical">0</P>
-          <P Name="IsTabbed" Class="logical">0</P>
-          <P Name="ViewObjType" Class="char">SimulinkSubsys</P>
-          <P Name="LoadSaveID" Class="char">24</P>
-          <P Name="Extents" Class="double">[2458.0, 1165.0]</P>
-          <P Name="ZoomFactor" Class="double">1.0</P>
-          <P Name="Offset" Class="double">[-985.49609375, -394.5]</P>
-          <P Name="SceneRectInView" Class="double">[-985.49609375, -394.5, 2458.0, 1165.0]</P>
-        </Object>
-        <Object ObjectID="9">
-          <P Name="IsActive" Class="logical">0</P>
-          <P Name="IsTabbed" Class="logical">0</P>
-          <P Name="ViewObjType" Class="char">StudioAdapterBlock</P>
-          <P Name="LoadSaveID" Class="char">6</P>
-          <P Name="Extents" Class="double">[2458.0, 1165.0]</P>
-          <P Name="ZoomFactor" Class="double">1.0</P>
-          <P Name="Offset" Class="double">[0.0, 0.0]</P>
-          <P Name="SceneRectInView" Class="double">[0.0, 0.0, 0.0, 0.0]</P>
-        </Object>
-        <Object ObjectID="10">
-          <P Name="IsActive" Class="logical">0</P>
-          <P Name="IsTabbed" Class="logical">0</P>
-          <P Name="ViewObjType" Class="char">StudioAdapterBlock</P>
-          <P Name="LoadSaveID" Class="char">9</P>
-          <P Name="Extents" Class="double">[2458.0, 1165.0]</P>
-          <P Name="ZoomFactor" Class="double">1.0</P>
-          <P Name="Offset" Class="double">[0.0, 0.0]</P>
-          <P Name="SceneRectInView" Class="double">[0.0, 0.0, 0.0, 0.0]</P>
-        </Object>
-        <Object ObjectID="11">
-          <P Name="IsActive" Class="logical">0</P>
-          <P Name="IsTabbed" Class="logical">0</P>
-          <P Name="ViewObjType" Class="char">StudioAdapterBlock</P>
-          <P Name="LoadSaveID" Class="char">1</P>
-          <P Name="Extents" Class="double">[2458.0, 1165.0]</P>
-          <P Name="ZoomFactor" Class="double">1.0</P>
-          <P Name="Offset" Class="double">[0.0, 0.0]</P>
-          <P Name="SceneRectInView" Class="double">[0.0, 0.0, 0.0, 0.0]</P>
-        </Object>
-        <Object ObjectID="12">
-          <P Name="IsActive" Class="logical">0</P>
-          <P Name="IsTabbed" Class="logical">0</P>
-          <P Name="ViewObjType" Class="char">StudioAdapterBlock</P>
-          <P Name="LoadSaveID" Class="char">14</P>
-          <P Name="Extents" Class="double">[2458.0, 1165.0]</P>
-          <P Name="ZoomFactor" Class="double">1.0</P>
-          <P Name="Offset" Class="double">[0.0, 0.0]</P>
-          <P Name="SceneRectInView" Class="double">[0.0, 0.0, 0.0, 0.0]</P>
-        </Object>
-        <Object ObjectID="13">
           <P Name="IsActive" Class="logical">0</P>
           <P Name="IsTabbed" Class="logical">0</P>
           <P Name="ViewObjType" Class="char">StudioAdapterBlock</P>
@@ -4124,9 +5002,69 @@ __MWOPC_PART_BEGIN__ /simulink/windowsInfo.xml
           <P Name="Offset" Class="double">[0.0, 0.0]</P>
           <P Name="SceneRectInView" Class="double">[0.0, 0.0, 0.0, 0.0]</P>
         </Object>
+        <Object ObjectID="9">
+          <P Name="IsActive" Class="logical">0</P>
+          <P Name="IsTabbed" Class="logical">0</P>
+          <P Name="ViewObjType" Class="char">SimulinkSubsys</P>
+          <P Name="LoadSaveID" Class="char">19</P>
+          <P Name="Extents" Class="double">[2458.0, 1165.0]</P>
+          <P Name="ZoomFactor" Class="double">1.25</P>
+          <P Name="Offset" Class="double">[-511.29570552990333, -572.74775725593668]</P>
+          <P Name="SceneRectInView" Class="double">[-511.29570552990333, -572.74775725593668, 1966.4, 932.0]</P>
+        </Object>
+        <Object ObjectID="10">
+          <P Name="IsActive" Class="logical">0</P>
+          <P Name="IsTabbed" Class="logical">0</P>
+          <P Name="ViewObjType" Class="char">SimulinkSubsys</P>
+          <P Name="LoadSaveID" Class="char">30</P>
+          <P Name="Extents" Class="double">[2458.0, 1165.0]</P>
+          <P Name="ZoomFactor" Class="double">0.771370420624152</P>
+          <P Name="Offset" Class="double">[-1230.5651247801231, -625.14951627088828]</P>
+          <P Name="SceneRectInView" Class="double">[-1230.5651247801231, -625.14951627088828, 3186.5364995602463, 1510.2990325417766]</P>
+        </Object>
+        <Object ObjectID="11">
+          <P Name="IsActive" Class="logical">0</P>
+          <P Name="IsTabbed" Class="logical">0</P>
+          <P Name="ViewObjType" Class="char">StudioAdapterBlock</P>
+          <P Name="LoadSaveID" Class="char">9</P>
+          <P Name="Extents" Class="double">[2458.0, 1165.0]</P>
+          <P Name="ZoomFactor" Class="double">1.0</P>
+          <P Name="Offset" Class="double">[0.0, 0.0]</P>
+          <P Name="SceneRectInView" Class="double">[0.0, 0.0, 0.0, 0.0]</P>
+        </Object>
+        <Object ObjectID="12">
+          <P Name="IsActive" Class="logical">0</P>
+          <P Name="IsTabbed" Class="logical">0</P>
+          <P Name="ViewObjType" Class="char">StudioAdapterBlock</P>
+          <P Name="LoadSaveID" Class="char">6</P>
+          <P Name="Extents" Class="double">[2458.0, 1165.0]</P>
+          <P Name="ZoomFactor" Class="double">1.0</P>
+          <P Name="Offset" Class="double">[0.0, 0.0]</P>
+          <P Name="SceneRectInView" Class="double">[0.0, 0.0, 0.0, 0.0]</P>
+        </Object>
+        <Object ObjectID="13">
+          <P Name="IsActive" Class="logical">0</P>
+          <P Name="IsTabbed" Class="logical">0</P>
+          <P Name="ViewObjType" Class="char">StudioAdapterBlock</P>
+          <P Name="LoadSaveID" Class="char">1</P>
+          <P Name="Extents" Class="double">[2458.0, 1165.0]</P>
+          <P Name="ZoomFactor" Class="double">1.0</P>
+          <P Name="Offset" Class="double">[0.0, 0.0]</P>
+          <P Name="SceneRectInView" Class="double">[0.0, 0.0, 0.0, 0.0]</P>
+        </Object>
+        <Object ObjectID="14">
+          <P Name="IsActive" Class="logical">0</P>
+          <P Name="IsTabbed" Class="logical">0</P>
+          <P Name="ViewObjType" Class="char">StudioAdapterBlock</P>
+          <P Name="LoadSaveID" Class="char">14</P>
+          <P Name="Extents" Class="double">[2458.0, 1165.0]</P>
+          <P Name="ZoomFactor" Class="double">1.0</P>
+          <P Name="Offset" Class="double">[0.0, 0.0]</P>
+          <P Name="SceneRectInView" Class="double">[0.0, 0.0, 0.0, 0.0]</P>
+        </Object>
       </Array>
       <Array PropName="DockComponentsInfo" Type="Simulink.DockComponentInfo" Dimension="1*2">
-        <Object ObjectID="14">
+        <Object ObjectID="15">
           <P Name="Type" Class="char">Simulink:Editor:ReferencedFiles</P>
           <P Name="ID" Class="char">Referenced Files</P>
           <P Name="Visible" Class="logical">0</P>
@@ -4139,7 +5077,7 @@ __MWOPC_PART_BEGIN__ /simulink/windowsInfo.xml
           <P Name="Height" Class="int32">480</P>
           <P Name="Minimized" Class="char">Unset</P>
         </Object>
-        <Object ObjectID="15">
+        <Object ObjectID="16">
           <P Name="Type" Class="char">GLUE2:PropertyInspector</P>
           <P Name="ID" Class="char">Property Inspector</P>
           <P Name="Visible" Class="logical">1</P>
@@ -4156,7 +5094,7 @@ __MWOPC_PART_BEGIN__ /simulink/windowsInfo.xml
       <Array PropName="PersistedApps" Type="Cell" Dimension="0*1"/>
       <P Name="WindowUuid" Class="char">ad1e1868-e3b4-4fec-9788-43d6f7569919</P>
     </Object>
-    <P Name="BDUuid" Class="char">fec57521-eeaa-4555-a8c3-8689b538c63d</P>
+    <P Name="BDUuid" Class="char">01870ac4-1535-4479-b8e9-908c29861130</P>
   </Object>
 </WindowsInfo>
 
