@@ -36,4 +36,5 @@ build
 codegen
 *.exe
 *.o
+HANDOFF*
 
