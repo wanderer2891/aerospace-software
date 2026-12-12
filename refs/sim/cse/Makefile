@@ -4,7 +4,8 @@
 #   Windows -> setupWindows.mk   (run "make" from cmd: make.bat calls mingw32-make)
 #   Linux   -> setupLinux.mk
 #
-# Targets:  all (default), run, clean, info
+# Targets:  all (default), run, monitor, clean, info
+#   monitor: build/udp_monitor, prints the --udp attitude packets
 # Override on the command line if needed, e.g.
 #   make MODEL=cubesat_adcs CODEGEN_DIR=../path/to/folder/with/<model>_grt_rtw
 #
@@ -49,6 +50,7 @@ MODEL_DIR   := $(CODEGEN_DIR)/$(MODEL)_grt_rtw
 GEN_MK      := $(MODEL_DIR)/$(MODEL).mk
 BUILD_DIR   ?= build
 TARGET      := $(BUILD_DIR)/cse$(EXE)
+MONITOR     := $(BUILD_DIR)/udp_monitor$(EXE)
 
 ifeq ($(wildcard $(GEN_MK)),)
   $(error $(GEN_MK) not found. Generate code first (slbuild('$(MODEL)')) or set CODEGEN_DIR)
@@ -63,7 +65,7 @@ MODEL_SRCS  := $(notdir $(wildcard $(MODEL_DIR)/$(MODEL).c $(MODEL_DIR)/$(MODEL)
                 $(MODEL_DIR)/rtGetNaN.c $(MODEL_DIR)/rt_nonfinite.c))
 
 # --- Hand-written C++ sources (picked up as they are added) ------------------
-CXX_SRCS    := $(wildcard main.cpp scheduler.cpp matlab_api.cpp)
+CXX_SRCS    := $(wildcard main.cpp scheduler.cpp matlab_api.cpp udp.cpp telemetry.cpp)
 
 # --- Defines -----------------------------------------------------------------
 # Taken from the generated $(MODEL).mk, so NUMST, NCSTATES, TID01EQ, MAT_FILE
@@ -96,21 +98,28 @@ INCLUDES := -I. -I$(MODEL_DIR) -I$(CODEGEN_DIR) \
 
 CFLAGS   ?= -O2 -Wall
 CXXFLAGS ?= -O2 -Wall -Wextra -std=c++11
-CFLAGS   += -fwrapv $(PLATFORM_CFLAGS) $(DEFINES) $(INCLUDES)
-CXXFLAGS += -fwrapv $(PLATFORM_CFLAGS) $(DEFINES) $(INCLUDES)
-LDFLAGS  += $(PLATFORM_LDFLAGS)
-LDLIBS   += $(PLATFORM_LDLIBS) -lm
+# "override" keeps these even when CFLAGS/CXXFLAGS are given on the command line.
+override CFLAGS   += -fwrapv $(PLATFORM_CFLAGS) $(DEFINES) $(INCLUDES)
+override CXXFLAGS += -fwrapv $(PLATFORM_CFLAGS) $(DEFINES) $(INCLUDES)
+override LDFLAGS  += $(PLATFORM_LDFLAGS)
+override LDLIBS   += $(PLATFORM_LDLIBS) -lm
 
 # ---------------------------------------------------------------------------
 # Rules
 # ---------------------------------------------------------------------------
-.PHONY: all run clean info
+.PHONY: all run monitor clean info
 
 all: $(TARGET)
 
 # Link with the C++ driver, since the harness is C++.
 $(TARGET): $(OBJS)
 	$(CXX) $(LDFLAGS) -o $@ $(OBJS) $(LDLIBS)
+
+# UDP monitor: a separate small program (no model code).
+monitor: $(MONITOR)
+
+$(MONITOR): tools/udp_monitor.cpp $(BUILD_DIR)/udp.o
+	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ tools/udp_monitor.cpp $(BUILD_DIR)/udp.o $(LDLIBS)
 
 $(BUILD_DIR)/%.o: %.cpp | $(BUILD_DIR)
 	$(CXX) $(CXXFLAGS) -c $< -o $@

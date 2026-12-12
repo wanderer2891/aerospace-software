@@ -15,6 +15,7 @@
 #ifndef CSE_SCHEDULER_HPP
 #define CSE_SCHEDULER_HPP
 
+#include <functional>
 #include <string>
 
 enum class OverrunPolicy {
@@ -34,6 +35,11 @@ struct SchedulerOptions {
     std::string   timingLogPath   = "";     // every step's timing, if not empty
     bool          raisePriority   = true;   // Windows: THREAD_PRIORITY_HIGHEST while running
     unsigned      maxLiveReports  = 10;     // overruns also printed to stderr, up to this many
+
+    // Called after every model step with the model time of that step
+    // (e.g. telemetry). Its run time is not in the step's exec time, but it
+    // delays the wait for the next release (keep it short).
+    std::function<void(double)> onStep;
 };
 
 struct SchedulerStats {
