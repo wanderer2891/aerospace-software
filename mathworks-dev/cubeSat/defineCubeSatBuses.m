@@ -23,6 +23,7 @@ function buses = defineCubeSatBuses(varargin)
 %   Conventions (same as the rest of the model): SI units, quaternions scalar
 %   first [qs; qx; qy; qz], Hamilton product, attitude of body B relative to
 %   inertial I. Units use Simulink unit syntax ('1' = dimensionless).
+%   Elements with an empty unit are boolean flags; all others are double.
 %
 %   Dimensions are column vectors [n 1], matching the explicit 3x1/4x1 sizes
 %   of the MATLAB Function outputs. The model-update script (step 2) will
@@ -54,6 +55,7 @@ function buses = defineCubeSatBuses(varargin)
         'Star tracker output, Ts_st. Boresight +z (roll about z is 6x noisier).', { ...
         'q_meas',  [4 1], '1',     'Measured attitude quaternion B rel. I, scalar first, qs >= 0'
         't_meas',  [1 1], 's',     'Simulation time tag of q_meas'
+        'valid',   [1 1], '',      'true when q_meas is usable (always true until a failure/blinding model exists)'
         });
 
     % --- Flight software -------------------------------------------------------
@@ -75,16 +77,18 @@ function buses = defineCubeSatBuses(varargin)
     buses.BUS_ControlCmd = mkBus( ...
         'Controller output, Ts_fsw; held (ZOH) by the continuous Plant.', { ...
         'u_cmd',   [3 1], 'N*m',   'Commanded torque on the body, saturated to +/- ctrl.u_max'
+        'u_unsat', [3 1], 'N*m',   'Torque requested by the PD law before saturation'
+        'sat',     [3 1], '',      'true per axis when |u_unsat| > ctrl.u_max (u_cmd is clamped)'
         });
 
     % --- Summary ---------------------------------------------------------------
     names = fieldnames(buses);
-    fprintf('\n%-22s %-10s %-7s %-9s %s\n', 'Bus', 'Element', 'Dims', 'Unit', 'Description');
+    fprintf('\n%-22s %-10s %-8s %-7s %-9s %s\n', 'Bus', 'Element', 'Type', 'Dims', 'Unit', 'Description');
     for i = 1:numel(names)
         b = buses.(names{i});
         for k = 1:numel(b.Elements)
             e = b.Elements(k);
-            fprintf('%-22s %-10s %-7s %-9s %s\n', names{i}, e.Name, ...
+            fprintf('%-22s %-10s %-8s %-7s %-9s %s\n', names{i}, e.Name, e.DataType, ...
                 mat2str(e.Dimensions), e.Unit, e.Description);
         end
     end
@@ -119,7 +123,11 @@ function bus = mkBus(description, rows)
     for k = 1:size(rows, 1)
         e = Simulink.BusElement;
         e.Name          = rows{k, 1};
-        e.DataType      = 'double';
+        if isempty(rows{k, 3})
+            e.DataType  = 'boolean';   % flags: no unit
+        else
+            e.DataType  = 'double';
+        end
         e.Dimensions    = rows{k, 2};
         e.DimensionsMode = 'Fixed';
         e.Complexity    = 'real';
