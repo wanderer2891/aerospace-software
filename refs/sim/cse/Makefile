@@ -1,12 +1,15 @@
-# Makefile - builds the cse harness (main.cpp + mainModel GRT code).
+# Makefile - builds the cse harness (C++ sources + cubesat_adcs GRT code).
 #
 # Detects the platform and includes the matching setup file:
 #   Windows -> setupWindows.mk   (run "make" from cmd: make.bat calls mingw32-make)
 #   Linux   -> setupLinux.mk
 #
-# Targets:  all (default), run, clean
+# Targets:  all (default), run, clean, info
 # Override on the command line if needed, e.g.
-#   make CODEGEN_DIR=../path/to/codegen MATLAB_ROOT=/usr/local/MATLAB/R2023b
+#   make MODEL=cubesat_adcs CODEGEN_DIR=../path/to/folder/with/<model>_grt_rtw
+#
+# Needs GNU make 4.2 or newer ($(file <...) reads the generated .mk).
+# mingw32-make from MinGW 8.1 is 4.2.1.
 
 ifeq ($(OS),Windows_NT)
   PLATFORM := windows
@@ -20,6 +23,7 @@ endif
 # Defaults (POSIX); the setup files override what differs.
 # ---------------------------------------------------------------------------
 EXE             ?=
+PLATFORM_CFLAGS ?=
 PLATFORM_LDFLAGS ?=
 PLATFORM_LDLIBS ?=
 MKDIR           ?= mkdir -p $1
@@ -33,58 +37,82 @@ endif
 # ---------------------------------------------------------------------------
 # Project
 # ---------------------------------------------------------------------------
-MODEL       := mainModel
-# Use the codegen copy next to this Makefile if there is one, otherwise the
-# folder MATLAB generates into.
+MODEL       ?= cubesat_adcs
+# Use a codegen copy next to this Makefile if there is one, otherwise the
+# folder MATLAB generates into (the model's folder).
 ifneq ($(wildcard codegen/$(MODEL)_grt_rtw),)
   CODEGEN_DIR ?= codegen
 else
-  CODEGEN_DIR ?= ../../../mathworks-dev/variable-access/codegen
+  CODEGEN_DIR ?= ../../../mathworks-dev/cubeSat
 endif
 MODEL_DIR   := $(CODEGEN_DIR)/$(MODEL)_grt_rtw
+GEN_MK      := $(MODEL_DIR)/$(MODEL).mk
 BUILD_DIR   ?= build
 TARGET      := $(BUILD_DIR)/cse$(EXE)
 
-# Generated sources (found through vpath) and the MATLAB-side rt_logging.c.
-MODEL_SRCS  := $(MODEL).c $(MODEL)_data.c rtGetInf.c rtGetNaN.c rt_nonfinite.c
-RT_LOGGING  := $(MATLAB_ROOT)/rtw/c/src/rt_logging.c
+ifeq ($(wildcard $(GEN_MK)),)
+  $(error $(GEN_MK) not found. Generate code first (slbuild('$(MODEL)')) or set CODEGEN_DIR)
+endif
 
-OBJS := $(BUILD_DIR)/main.o \
+# --- Generated C sources -----------------------------------------------------
+# The same list as SRCS in the generated $(MODEL).mk, found through vpath.
+# _capi.c is there when the C API is on (RTWCAPISignals etc. in main_cfg).
+# rt_logging.c is only needed when MatFileLogging is on (MAT_FILE=1).
+MODEL_SRCS  := $(notdir $(wildcard $(MODEL_DIR)/$(MODEL).c $(MODEL_DIR)/$(MODEL)_data.c \
+                $(MODEL_DIR)/$(MODEL)_capi.c $(MODEL_DIR)/rtGetInf.c \
+                $(MODEL_DIR)/rtGetNaN.c $(MODEL_DIR)/rt_nonfinite.c))
+
+# --- Hand-written C++ sources (picked up as they are added) ------------------
+CXX_SRCS    := $(wildcard main.cpp scheduler.cpp matlab_api.cpp)
+
+# --- Defines -----------------------------------------------------------------
+# Taken from the generated $(MODEL).mk, so NUMST, NCSTATES, TID01EQ, MAT_FILE
+# and friends always match the code (they change when rates or states change).
+GEN_DEFINES := $(filter -D%,$(file <$(GEN_MK)))
+ifeq ($(strip $(GEN_DEFINES)),)
+  $(error No -D defines found in $(GEN_MK). Is this GNU make 4.2 or newer?)
+endif
+DEFINES     := $(GEN_DEFINES)
+
+ifneq ($(filter -DMAT_FILE=1,$(DEFINES)),)
+  RT_LOGGING := $(MATLAB_ROOT)/rtw/c/src/rt_logging.c
+  RT_LOGGING_OBJ := $(BUILD_DIR)/rt_logging.o
+endif
+
+OBJS := $(patsubst %.cpp,$(BUILD_DIR)/%.o,$(CXX_SRCS)) \
         $(patsubst %.c,$(BUILD_DIR)/%.o,$(MODEL_SRCS)) \
-        $(BUILD_DIR)/rt_logging.o
+        $(RT_LOGGING_OBJ)
 
 vpath %.c $(MODEL_DIR)
 
-# Same defines as the generated $(MODEL).mk
-DEFINES := -DMODEL=$(MODEL) -DNUMST=1 -DNCSTATES=0 -DHAVESTDIO -DRT -DUSE_RTMODEL \
-           -DCLASSIC_INTERFACE=0 -DALLOCATIONFCN=0 -DMAT_FILE=1 -DONESTEPFCN=1 \
-           -DTERMFCN=1 -DMULTI_INSTANCE_CODE=0 -DINTEGER_CODE=0 -DMT=0 -DTID01EQ=0
-
+# Same include folders as the generated $(MODEL)_comp.rsp.
+# simulink/include has rtw_capi.h / rtw_modelmap.h (C API),
+# extern/include has tmwtypes.h, rtw/c/src has rtw_continuous.h / rtw_solver.h.
 # MATLAB_ROOT may contain spaces ("Program Files"), hence the quotes.
-INCLUDES := -I$(MODEL_DIR) -I$(CODEGEN_DIR) \
+INCLUDES := -I. -I$(MODEL_DIR) -I$(CODEGEN_DIR) \
             -I"$(MATLAB_ROOT)/extern/include" \
             -I"$(MATLAB_ROOT)/simulink/include" \
             -I"$(MATLAB_ROOT)/rtw/c/src"
 
 CFLAGS   ?= -O2 -Wall
 CXXFLAGS ?= -O2 -Wall -Wextra -std=c++11
-CFLAGS   += -fwrapv $(DEFINES) $(INCLUDES)
-CXXFLAGS += -fwrapv $(DEFINES) $(INCLUDES)
+CFLAGS   += -fwrapv $(PLATFORM_CFLAGS) $(DEFINES) $(INCLUDES)
+CXXFLAGS += -fwrapv $(PLATFORM_CFLAGS) $(DEFINES) $(INCLUDES)
 LDFLAGS  += $(PLATFORM_LDFLAGS)
 LDLIBS   += $(PLATFORM_LDLIBS) -lm
 
 # ---------------------------------------------------------------------------
 # Rules
 # ---------------------------------------------------------------------------
-.PHONY: all run clean
+.PHONY: all run clean info
 
 all: $(TARGET)
 
-# Link with the C++ driver, since main.cpp is C++.
+# Link with the C++ driver, since the harness is C++.
 $(TARGET): $(OBJS)
 	$(CXX) $(LDFLAGS) -o $@ $(OBJS) $(LDLIBS)
 
-$(BUILD_DIR)/main.o: main.cpp | $(BUILD_DIR)
+$(BUILD_DIR)/%.o: %.cpp | $(BUILD_DIR)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 $(BUILD_DIR)/%.o: %.c | $(BUILD_DIR)
@@ -104,3 +132,12 @@ run: $(TARGET)
 
 clean:
 	$(call RMDIR,$(call FIXPATH,$(BUILD_DIR)))
+
+# Prints what the build will use, without building.
+info:
+	@echo MODEL       = $(MODEL)
+	@echo MODEL_DIR   = $(MODEL_DIR)
+	@echo MODEL_SRCS  = $(MODEL_SRCS)
+	@echo CXX_SRCS    = $(CXX_SRCS)
+	@echo DEFINES     = $(DEFINES)
+	@echo MATLAB_ROOT = $(MATLAB_ROOT)

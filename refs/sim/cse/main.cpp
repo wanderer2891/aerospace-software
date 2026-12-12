@@ -1,7 +1,7 @@
-// main.cpp - minimal harness for the GRT code generated from mainModel (R2023b)
+// main.cpp - minimal harness for the GRT code generated from cubesat_adcs (R2023b)
 //
-// Calls mainModel_initialize(), then mainModel_step() once per model step
-// (paced to wall-clock time) until Ctrl+C (SIGINT), then mainModel_terminate().
+// Calls cubesat_adcs_initialize(), then cubesat_adcs_step() once per model step
+// (paced to wall-clock time) until Ctrl+C (SIGINT), then cubesat_adcs_terminate().
 //
 // Builds with MinGW 8.1 (Windows) and gcc/g++ (Linux).
 
@@ -10,7 +10,7 @@
 
 // The generated model headers have no __cplusplus guards, so give them C linkage.
 extern "C" {
-#include "mainModel.h"
+#include "cubesat_adcs.h"
 }
 
 #if defined(_WIN32)
@@ -116,12 +116,12 @@ int main()
 {
     std::signal(SIGINT, onSigint);
 
-    mainModel_initialize();
+    cubesat_adcs_initialize();
 
-    const double stepSec  = mainModel_M->Timing.stepSize0;   // 0.002 s
+    const double stepSec  = cubesat_adcs_M->Timing.stepSize0;   // base rate (0.05 s for cubesat_adcs)
     const ns_t   periodNs = static_cast<ns_t>(stepSec * 1e9 + 0.5);
 
-    std::printf("mainModel initialized (step = %g s). Press Ctrl+C to stop.\n",
+    std::printf("cubesat_adcs initialized (step = %g s). Press Ctrl+C to stop.\n",
                 stepSec);
 
     clockInit();
@@ -131,12 +131,12 @@ int main()
     ns_t nextDeadline = nowNs();
 
     while (!g_stopRequested) {
-        mainModel_step();
+        cubesat_adcs_step();
         ++steps;
 
         // The model reports problems (e.g. MAT-file logging out of memory)
         // through its error status, as the GRT rt_main does.
-        const char_T *err = rtmGetErrorStatus(mainModel_M);
+        const char_T *err = rtmGetErrorStatus(cubesat_adcs_M);
         if (err != NULL) {
             std::fprintf(stderr, "Model error: %s\n", err);
             break;
@@ -158,14 +158,14 @@ int main()
     clockShutdown();
 
     std::printf("\nStopping after %llu steps (model t = %g s), %llu overruns.\n",
-                steps, rtmGetT(mainModel_M), overruns);
+                steps, rtmGetT(cubesat_adcs_M), overruns);
 
 #if defined(MAT_FILE) && (MAT_FILE == 1)
-    // MatFileLogging is on: flush the logged data to mainModel.mat,
+    // MatFileLogging is on: flush the logged data to cubesat_adcs.mat,
     // as the generated GRT main does on exit.
-    rt_StopDataLogging("mainModel.mat", rtmGetRTWLogInfo(mainModel_M));
+    rt_StopDataLogging("cubesat_adcs.mat", rtmGetRTWLogInfo(cubesat_adcs_M));
 #endif
 
-    mainModel_terminate();
+    cubesat_adcs_terminate();
     return 0;
 }

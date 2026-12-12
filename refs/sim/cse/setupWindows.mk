@@ -19,9 +19,16 @@ MATLAB_ROOT ?= C:/Program Files/MATLAB/R2023b
 
 EXE := .exe
 
+# Same target flags as the generated cubesat_adcs.mk (MinGW64 toolchain):
+# -m64, and -msse2 because the generated code uses SSE2 intrinsics
+# (emmintrin.h, _mm_loadu_pd) for some matrix products in the MEKF.
+PLATFORM_CFLAGS  := -m64 -msse2
+
 # -static: cse.exe runs without the MinGW DLLs (libstdc++, libgcc, winpthread) on PATH.
 # winmm: timeBeginPeriod/timeEndPeriod used for 1 ms sleep granularity.
-PLATFORM_LDFLAGS := -static
+# The model itself needs no MATLAB or toolbox library: LIBS and SYSTEM_LIBS
+# in the generated .mk are empty (its -lws2_32 is only for rt_main/ext mode).
+PLATFORM_LDFLAGS := -static -m64
 PLATFORM_LDLIBS  := -lwinmm
 
 # Run recipes with cmd.exe even if an sh.exe (e.g. Git for Windows) is on PATH,
