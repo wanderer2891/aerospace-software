@@ -151,7 +151,7 @@ function updateCubeSatToBuses()
     fromH = T.fswFromH{1};
     set_param(fromH, 'GotoTag', 'plantState');
     bsH = addBusSelector(mdl, 'BS_h', fromH, {'h_wheel'});
-    nameLine(add_line(mdl, [bname(bsH) '/1'], 'FSW/3', 'autorouting', 'smart'), 'h');
+    add_line(mdl, [bname(bsH) '/1'], 'FSW/3', 'autorouting', 'smart');   % Bus Selector outputs keep the element name (h_wheel)
 
     set_param(T.fswGoto{1}, 'GotoTag', 'ctrlCmd');
     nameLine(add_line(mdl, 'FSW/1', [bname(T.fswGoto{1}) '/1'], 'autorouting', 'smart'), 'ctrlCmd');
