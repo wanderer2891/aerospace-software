@@ -21,6 +21,12 @@ if(EXISTS "${QT_ROOT}/msvc2022_64/lib/cmake/Qt6")
 endif()
 list(APPEND CMAKE_PREFIX_PATH "${QT_ROOT}")
 
+# cse sources shared with the simulation harness (udp.cpp, telemetry.hpp).
+set(CSE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../sim/cse" CACHE PATH "refs/sim/cse folder")
+if(NOT EXISTS "${CSE_DIR}/udp.cpp")
+    message(FATAL_ERROR "udp.cpp not found in CSE_DIR=${CSE_DIR}")
+endif()
+
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets OpenGL OpenGLWidgets)
 qt_standard_project_setup()
 
@@ -30,7 +36,13 @@ qt_add_executable(orbit3dviewer
     src/earthview.hpp
     src/sphere.cpp
     src/sphere.hpp
+    src/udpreceiver.cpp
+    src/udpreceiver.hpp
+    "${CSE_DIR}/udp.cpp"
+    "${CSE_DIR}/udp.hpp"
+    "${CSE_DIR}/telemetry.hpp"
 )
+target_include_directories(orbit3dviewer PRIVATE "${CSE_DIR}")
 
 qt_add_resources(orbit3dviewer "shaders"
     PREFIX "/shaders"
@@ -42,10 +54,15 @@ qt_add_resources(orbit3dviewer "shaders"
         shaders/atmosphere.frag
         shaders/stars.vert
         shaders/stars.frag
+        shaders/line.vert
+        shaders/line.geom
+        shaders/line.frag
+        shaders/solid.frag
 )
 
 target_link_libraries(orbit3dviewer PRIVATE
-    Qt6::Core Qt6::Gui Qt6::Widgets Qt6::OpenGL Qt6::OpenGLWidgets)
+    Qt6::Core Qt6::Gui Qt6::Widgets Qt6::OpenGL Qt6::OpenGLWidgets
+    ws2_32)
 
 # Textures are large (~40 MB), so they are not embedded or copied: the app
 # looks next to the exe first, then in this source folder (see main.cpp).

@@ -1,7 +1,10 @@
 // main.cpp - orbit3dviewer: 3D Earth + CubeSat orbit viewer.
 //
-// Usage: orbit3dviewer [--textures <dir>]
+// Usage: orbit3dviewer [--port <udp port>] [--textures <dir>]
+//   --port   UDP port to receive cse telemetry on (default 5005, 0 = off);
+//            run the simulation with: build\cse --udp 127.0.0.1:5005
 #include "earthview.hpp"
+#include "udpreceiver.hpp"
 
 #include <QApplication>
 #include <QCommandLineParser>
@@ -46,9 +49,21 @@ int main(int argc, char* argv[])
                               QStringLiteral("Folder with the Earth and star textures."),
                               QStringLiteral("dir"));
     parser.addOption(texOpt);
+    QCommandLineOption portOpt(QStringLiteral("port"),
+                               QStringLiteral("UDP port for cse telemetry (default 5005, 0 = off)."),
+                               QStringLiteral("port"), QStringLiteral("5005"));
+    parser.addOption(portOpt);
     parser.process(app);
 
-    EarthView view(QDir::cleanPath(findTextureDir(parser.value(texOpt))));
+    bool portOk = false;
+    const uint port = parser.value(portOpt).toUInt(&portOk);
+    if (!portOk || port > 65535) parser.showHelp(1);
+
+    // A bind failure is shown in the window (rx.error()), so the Earth still shows.
+    UdpReceiver rx;
+    if (port != 0) rx.start(static_cast<std::uint16_t>(port));
+
+    EarthView view(QDir::cleanPath(findTextureDir(parser.value(texOpt))), port != 0 ? &rx : nullptr);
     view.setWindowTitle(QStringLiteral("orbit3dviewer"));
     view.resize(1280, 800);
     view.show();
