@@ -39,3 +39,4 @@ codegen
 *.o
 HANDOFF*
 build
+.vscode
