@@ -1,5 +1,5 @@
 function setCubeSatCodegenConfig()
-%SETCUBESATCODEGENCONFIG One-off: make main_cfg generate code only, no logging.
+%SETCUBESATCODEGENCONFIG Make main_cfg generate code only, no logging, with the C API.
 %
 %   Edits main_cfg in cubesat_adcs_data.sldd in place and saves the
 %   dictionary. Only the settings listed below change; everything else in
@@ -22,7 +22,14 @@ function setCubeSatCodegenConfig()
         'SaveOutput',     'off';  ... % no yout
         'SaveState',      'off';  ... % no xout
         'SaveFinalState', 'off';  ... % no xFinal
-        'MatFileLogging', 'off'};     % no MAT-file logging in generated code
+        'MatFileLogging', 'off';  ... % no MAT-file logging in generated code
+        ... % C API: cubesat_adcs_capi.c/.h describe every test point, state,
+        ... % tunable parameter and root I/O (name, address, type, dims), used
+        ... % by matlab_api.cpp for lookups by name such as "plantState.q_true".
+        'RTWCAPISignals', 'on';   ... % block outputs: test points (all BUS_* signals)
+        'RTWCAPIParams',  'on';   ... % tunable parameters
+        'RTWCAPIStates',  'on';   ... % continuous and discrete states
+        'RTWCAPIRootIO',  'on'};      % root-level Inports/Outports
 
     dd    = Simulink.data.dictionary.open(ddFile);
     sec   = getSection(dd, 'Configurations');

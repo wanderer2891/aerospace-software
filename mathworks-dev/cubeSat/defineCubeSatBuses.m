@@ -25,9 +25,9 @@ function buses = defineCubeSatBuses(varargin)
 %   inertial I. Units use Simulink unit syntax ('1' = dimensionless).
 %   Elements with an empty unit are boolean flags; all others are double.
 %
-%   Dimensions are column vectors [n 1], matching the explicit 3x1/4x1 sizes
-%   of the MATLAB Function outputs. The model-update script (step 2) will
-%   check them against the compiled port dimensions before wiring anything.
+%   Vectors are columns [n 1], matching the explicit 3x1/4x1 sizes
+%   of the MATLAB Function outputs; scalars are 1. updateCubeSatToBuses.m
+%   inserts a Reshape wherever a source is a 1-D vector.
 
     p = inputParser;
     p.addParameter('Apply', false, @(x) islogical(x) || isnumeric(x));
@@ -54,8 +54,8 @@ function buses = defineCubeSatBuses(varargin)
     buses.BUS_StarTrackerMeas = mkBus( ...
         'Star tracker output, Ts_st. Boresight +z (roll about z is 6x noisier).', { ...
         'q_meas',  [4 1], '1',     'Measured attitude quaternion B rel. I, scalar first, qs >= 0'
-        't_meas',  [1 1], 's',     'Simulation time tag of q_meas'
-        'valid',   [1 1], '',      'true when q_meas is usable (always true until a failure/blinding model exists)'
+        't_meas',  1    , 's',     'Simulation time tag of q_meas'
+        'valid',   1    , '',      'true when q_meas is usable (always true until a failure/blinding model exists)'
         });
 
     % --- Flight software -------------------------------------------------------

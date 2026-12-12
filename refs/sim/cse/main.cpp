@@ -1,171 +1,159 @@
-// main.cpp - minimal harness for the GRT code generated from mainModel (R2023b)
+// main.cpp - cse harness for the GRT code generated from the model named by
+// -DMODEL (cubesat_adcs today; see model_binding.hpp).
 //
-// Calls mainModel_initialize(), then mainModel_step() once per model step
-// (paced to wall-clock time) until Ctrl+C (SIGINT), then mainModel_terminate().
+//   1. <model>_initialize()
+//   2. matlab_api::init(): name -> address table from the C API
+//   3. scheduler(): steps the model in quasi real time, logs overruns
+//   4. <model>_terminate()
 //
-// Builds with MinGW 8.1 (Windows) and gcc/g++ (Linux).
+// Usage:  cse [--stop <s>] [--speed <x>] [--catchup] [--max-catchup <n>]
+//             [--overrun-log <file>] [--timing-log <file>] [--no-priority]
+//             [--list] [--watch <name,name,...>]
+//   --list             print every variable the C API exposes, then exit
+//   --watch <names>    print these variables at the end of the run, e.g.
+//                      plantState.q_true,nav.sig_att[2],ctrlCmd
+//                      (default: every bus member)
+//   --stop <s>         stop after model time s (default: run until Ctrl+C)
+//   --speed <x>        1 = real time (default), 2 = twice as fast, 0 = no pacing
+//   --catchup          after an overrun, run late steps back to back to stay
+//                      locked to the wall clock (default: resync the grid)
+//   --max-catchup <n>  resync anyway when more than n periods behind (default 10)
+//   --overrun-log <f>  overrun CSV (default overruns.csv, "" to disable)
+//   --timing-log <f>   CSV with the timing of every step (default: off)
+//   --no-priority      keep the normal thread priority (Windows)
+//
+// Builds with MinGW 8.1 (Windows) and gcc/g++ (Linux) through the Makefile.
 
-#include <csignal>
+#include "model_binding.hpp"
+#include "scheduler.hpp"
+#include "matlab_api.hpp"
+
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+#include <vector>
 
-// The generated model headers have no __cplusplus guards, so give them C linkage.
-extern "C" {
-#include "mainModel.h"
+static void usage(const char* exe)
+{
+    std::fprintf(stderr,
+        "Usage: %s [--stop <s>] [--speed <x>] [--catchup] [--max-catchup <n>]\n"
+        "          [--overrun-log <file>] [--timing-log <file>] [--no-priority]\n"
+        "          [--list] [--watch <name,name,...>]\n", exe);
 }
 
-#if defined(_WIN32)
-#  ifndef WIN32_LEAN_AND_MEAN
-#    define WIN32_LEAN_AND_MEAN
-#  endif
-#  ifndef NOMINMAX
-#    define NOMINMAX
-#  endif
-#  include <windows.h>
-#  include <mmsystem.h>   // timeBeginPeriod / timeEndPeriod (link with -lwinmm)
-#else
-#  include <cerrno>
-#  include <time.h>       // clock_gettime / clock_nanosleep
-#endif
+struct Args {
+    bool        list = false;
+    std::string watch;   // comma-separated names; empty = every bus member
+};
 
-typedef long long ns_t;   // nanoseconds on a monotonic clock
-
-// Set by the SIGINT handler, polled by the main loop.
-static volatile std::sig_atomic_t g_stopRequested = 0;
-
-// C linkage so the handler matches what std::signal expects.
-extern "C" void onSigint(int /*sig*/)
+// Returns false (after printing why) on a bad command line.
+static bool parseArgs(int argc, char** argv, SchedulerOptions& opts, Args& args)
 {
-    g_stopRequested = 1;
-}
-
-// ---------------------------------------------------------------------------
-// Monotonic clock and absolute sleep, per platform
-// ---------------------------------------------------------------------------
-#if defined(_WIN32)
-
-static LARGE_INTEGER g_qpcFreq;
-
-static void clockInit()
-{
-    QueryPerformanceFrequency(&g_qpcFreq);
-    timeBeginPeriod(1);   // 1 ms scheduler granularity instead of ~15.6 ms
-}
-
-static void clockShutdown()
-{
-    timeEndPeriod(1);
-}
-
-static ns_t nowNs()
-{
-    LARGE_INTEGER c;
-    QueryPerformanceCounter(&c);
-    const ns_t f = g_qpcFreq.QuadPart;
-    // Split to avoid overflowing c * 1e9.
-    return (c.QuadPart / f) * 1000000000LL + ((c.QuadPart % f) * 1000000000LL) / f;
-}
-
-// Sleep coarsely with Sleep(), then spin for the last ~1 ms for accuracy.
-static void sleepUntilNs(ns_t deadline)
-{
-    const ns_t spinMargin = 1000000LL;   // 1 ms
-    for (;;) {
-        const ns_t remaining = deadline - nowNs();
-        if (remaining <= 0 || g_stopRequested) {
-            return;
-        }
-        if (remaining > spinMargin) {
-            Sleep(static_cast<DWORD>((remaining - spinMargin) / 1000000LL));
+    for (int i = 1; i < argc; ++i) {
+        const char* a = argv[i];
+        const bool  hasValue = (i + 1 < argc);
+        if (std::strcmp(a, "--stop") == 0 && hasValue) {
+            opts.stopTime = std::atof(argv[++i]);
+        } else if (std::strcmp(a, "--speed") == 0 && hasValue) {
+            opts.speed = std::atof(argv[++i]);
+        } else if (std::strcmp(a, "--catchup") == 0) {
+            opts.policy = OverrunPolicy::CatchUp;
+        } else if (std::strcmp(a, "--max-catchup") == 0 && hasValue) {
+            opts.maxCatchUpSteps = static_cast<unsigned>(std::atoi(argv[++i]));
+        } else if (std::strcmp(a, "--overrun-log") == 0 && hasValue) {
+            opts.overrunLogPath = argv[++i];
+        } else if (std::strcmp(a, "--timing-log") == 0 && hasValue) {
+            opts.timingLogPath = argv[++i];
+        } else if (std::strcmp(a, "--no-priority") == 0) {
+            opts.raisePriority = false;
+        } else if (std::strcmp(a, "--list") == 0) {
+            args.list = true;
+        } else if (std::strcmp(a, "--watch") == 0 && hasValue) {
+            args.watch = argv[++i];
         } else {
-            YieldProcessor();
+            std::fprintf(stderr, "Unknown or incomplete option: %s\n", a);
+            usage(argv[0]);
+            return false;
         }
     }
+    return true;
 }
 
-#else  // POSIX
-
-static void clockInit() {}
-static void clockShutdown() {}
-
-static ns_t nowNs()
+// Names to print at the end: the --watch list, or every bus member signal.
+static std::vector<std::string> watchList(const std::string& csv)
 {
-    struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    return static_cast<ns_t>(ts.tv_sec) * 1000000000LL + ts.tv_nsec;
-}
-
-static void sleepUntilNs(ns_t deadline)
-{
-    struct timespec ts;
-    ts.tv_sec  = static_cast<time_t>(deadline / 1000000000LL);
-    ts.tv_nsec = static_cast<long>(deadline % 1000000000LL);
-    // Absolute sleep: no drift. Returns early on SIGINT (EINTR); the main loop
-    // then sees the stop flag.
-    while (clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &ts, NULL) == EINTR) {
-        if (g_stopRequested) {
-            return;
+    std::vector<std::string> names;
+    if (csv.empty()) {
+        const std::vector<const matlab_api::Variable*> l = matlab_api::leaves(matlab_api::Kind::Signal);
+        for (std::size_t i = 0; i < l.size(); ++i) {
+            if (l[i]->parent >= 0) {
+                names.push_back(l[i]->name);
+            }
         }
+        return names;
     }
+    std::size_t start = 0;
+    while (start <= csv.size()) {
+        const std::size_t comma = csv.find(',', start);
+        const std::string n = csv.substr(start, comma == std::string::npos ? std::string::npos
+                                                                           : comma - start);
+        if (!n.empty()) names.push_back(n);
+        if (comma == std::string::npos) break;
+        start = comma + 1;
+    }
+    return names;
 }
 
-#endif
-
-// ---------------------------------------------------------------------------
-
-int main()
+int main(int argc, char** argv)
 {
-    std::signal(SIGINT, onSigint);
+    SchedulerOptions opts;
+    Args args;
+    if (!parseArgs(argc, argv, opts, args)) {
+        return 2;
+    }
 
-    mainModel_initialize();
+    MODEL_FN(initialize)();
+    const char_T* err = rtmGetErrorStatus(MODEL_RTM);
+    if (err != NULL) {
+        std::fprintf(stderr, "%s_initialize failed: %s\n", MODEL_NAME, err);
+        return 1;
+    }
 
-    const double stepSec  = mainModel_M->Timing.stepSize0;   // 0.002 s
-    const ns_t   periodNs = static_cast<ns_t>(stepSec * 1e9 + 0.5);
+    // Name -> address table from the C API. The bus members found here are
+    // what the logger / shared memory will record later.
+    if (!matlab_api::init()) {
+        return 1;
+    }
+    if (args.list) {
+        matlab_api::printCatalog(stdout);
+        MODEL_FN(terminate)();
+        return 0;
+    }
+    const std::size_t nSignals = matlab_api::leaves(matlab_api::Kind::Signal).size();
+    std::printf("matlab_api: %lu variables, %lu signal leaves (run with --list to see them)\n",
+                static_cast<unsigned long>(matlab_api::variables().size()),
+                static_cast<unsigned long>(nSignals));
 
-    std::printf("mainModel initialized (step = %g s). Press Ctrl+C to stop.\n",
-                stepSec);
-
-    clockInit();
-
-    unsigned long long steps    = 0ULL;
-    unsigned long long overruns = 0ULL;
-    ns_t nextDeadline = nowNs();
-
-    while (!g_stopRequested) {
-        mainModel_step();
-        ++steps;
-
-        // The model reports problems (e.g. MAT-file logging out of memory)
-        // through its error status, as the GRT rt_main does.
-        const char_T *err = rtmGetErrorStatus(mainModel_M);
-        if (err != NULL) {
-            std::fprintf(stderr, "Model error: %s\n", err);
-            break;
-        }
-
-        // Fixed-rate pacing on absolute deadlines, so timing error does not
-        // accumulate. If a step ran past its next deadline, count an overrun and
-        // re-sync to now instead of running a burst of catch-up steps.
-        nextDeadline += periodNs;
-        const ns_t now = nowNs();
-        if (now > nextDeadline) {
-            ++overruns;
-            nextDeadline = now;
-        } else {
-            sleepUntilNs(nextDeadline);
+    // Resolve the watch list before running, so a typo fails fast.
+    const std::vector<std::string> names = watchList(args.watch);
+    std::vector<matlab_api::Ref> refs(names.size());
+    for (std::size_t i = 0; i < names.size(); ++i) {
+        std::string err;
+        if (!matlab_api::resolve(names[i], refs[i], &err)) {
+            std::fprintf(stderr, "--watch: %s\n", err.c_str());
+            MODEL_FN(terminate)();
+            return 2;
         }
     }
 
-    clockShutdown();
+    const bool ok = scheduler(opts);
 
-    std::printf("\nStopping after %llu steps (model t = %g s), %llu overruns.\n",
-                steps, rtmGetT(mainModel_M), overruns);
+    std::printf("\nValues at t = %.3f s:\n", rtmGetT(MODEL_RTM));
+    for (std::size_t i = 0; i < refs.size(); ++i) {
+        std::printf("  %-28s %s\n", names[i].c_str(), matlab_api::format(refs[i]).c_str());
+    }
 
-#if defined(MAT_FILE) && (MAT_FILE == 1)
-    // MatFileLogging is on: flush the logged data to mainModel.mat,
-    // as the generated GRT main does on exit.
-    rt_StopDataLogging("mainModel.mat", rtmGetRTWLogInfo(mainModel_M));
-#endif
-
-    mainModel_terminate();
-    return 0;
+    MODEL_FN(terminate)();
+    return ok ? 0 : 1;
 }
