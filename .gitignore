@@ -25,6 +25,7 @@ helpsearch*/
 slprj/
 sccprj/
 codegen/
+*_grt_rtw
 
 # Cache files
 *.slxc
@@ -36,4 +37,5 @@ build
 codegen
 *.exe
 *.o
+HANDOFF*
 

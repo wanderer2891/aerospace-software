@@ -1,0 +1,3 @@
+# cse overrun log: model cubesat_adcs, base step 0.05 s, speed 0, policy resync
+# 6001 steps, 0 overruns, 0 missed periods, 0 resyncs, exec min/mean/max 0.1/0.8/7.8 us
+step,model_time_s,release_s,start_latency_us,exec_us,lateness_us,missed_periods
