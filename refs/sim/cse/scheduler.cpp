@@ -289,6 +289,10 @@ bool scheduler(const SchedulerOptions& opts)
             timing.push_back(r);
         }
 
+        if (opts.onStep) {
+            opts.onStep(tModel);
+        }
+
         if (!g_stats.stopReason.empty()) {
             break;   // model error or stop request: this step is still recorded
         }

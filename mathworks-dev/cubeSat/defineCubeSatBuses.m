@@ -14,6 +14,7 @@ function buses = defineCubeSatBuses(varargin)
 %
 %   Producer                  Bus                   Rate
 %   Plant                     BUS_PlantState        continuous (base step)
+%   Orbit                     BUS_OrbitState        continuous (base step)
 %   Sensors/Gyro              BUS_GyroMeas          Ts_fsw (10 Hz)
 %   Sensors/StarTracker       BUS_StarTrackerMeas   Ts_st  (5 Hz)
 %   FSW/Guidance              BUS_GuidanceRef       Ts_fsw
@@ -42,6 +43,19 @@ function buses = defineCubeSatBuses(varargin)
         'q_true',  [4 1], '1',     'True attitude quaternion B rel. I, scalar first, unit norm'
         'w_true',  [3 1], 'rad/s', 'True body angular rate, body axes'
         'h_wheel', [3 1], 'N*m*s', 'Total reaction-wheel angular momentum, body axes'
+        });
+
+    % --- Orbit (truth) -----------------------------------------------------------
+    %   ECI = the model's inertial frame I. Earth rotation angle era is the
+    %   angle of Greenwich from X_I (0 at t = 0, see orb.era0).
+    buses.BUS_OrbitState = mkBus( ...
+        'Orbit of the spacecraft centre of mass (two-body + J2), simulation truth.', { ...
+        'r_eci', [3 1], 'm',   'Position in ECI (inertial frame I)'
+        'v_eci', [3 1], 'm/s', 'Velocity in ECI'
+        'alt',   1,     'm',   'Altitude above a spherical Earth, |r| - orb.R_E'
+        'lat',   1,     'rad', 'Geocentric latitude'
+        'lon',   1,     'rad', 'Longitude, -pi..pi, east positive'
+        'era',   1,     'rad', 'Earth rotation angle (Greenwich from X_I), 0..2*pi'
         });
 
     % --- Sensors ---------------------------------------------------------------

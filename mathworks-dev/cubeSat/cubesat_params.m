@@ -70,4 +70,23 @@ function P = cubesat_params()
     ekf.b0       = zeros(3, 1);
     ekf.P0       = blkdiag(deg2rad(2)^2 * eye(3), deg2rad(0.1)^2 * eye(3));
     P.ekf = ekf;
+
+    % --- Orbit: two-body + J2, ECI = the inertial frame I of the attitude --
+    %   Circular 500 km, 97.4 deg (sun-synchronous with J2), same defaults as
+    %   plotCubeSatOrbit. Greenwich is on X_I at t = 0 (era0 = 0).
+    orb.mu    = 3.986004418e14;     % Earth gravitational parameter, m^3/s^2
+    orb.R_E   = 6378137;            % Earth equatorial radius, m
+    orb.J2    = 1.08262668e-3;      % Earth oblateness, -
+    orb.w_E   = 7.2921159e-5;       % Earth rotation rate, rad/s
+    orb.era0  = 0;                  % Earth rotation angle at t = 0, rad
+    orb.alt0  = 500e3;              % initial altitude (circular orbit), m
+    orb.inc   = deg2rad(97.4);      % inclination, rad
+    orb.raan  = 0;                  % right ascension of ascending node, rad
+    orb.u0    = 0;                  % argument of latitude at t = 0, rad
+    a  = orb.R_E + orb.alt0;
+    Ci = [1 0 0; 0 cos(orb.inc) -sin(orb.inc); 0 sin(orb.inc) cos(orb.inc)];
+    Co = [cos(orb.raan) -sin(orb.raan) 0; sin(orb.raan) cos(orb.raan) 0; 0 0 1];
+    orb.r0 = Co * Ci * (a * [cos(orb.u0); sin(orb.u0); 0]);                  % m
+    orb.v0 = Co * Ci * (sqrt(orb.mu / a) * [-sin(orb.u0); cos(orb.u0); 0]);  % m/s
+    P.orb = orb;
 end

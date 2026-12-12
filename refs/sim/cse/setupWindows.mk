@@ -26,10 +26,11 @@ PLATFORM_CFLAGS  := -m64 -msse2
 
 # -static: cse.exe runs without the MinGW DLLs (libstdc++, libgcc, winpthread) on PATH.
 # winmm: timeBeginPeriod/timeEndPeriod used for 1 ms sleep granularity.
+# ws2_32: Winsock, for the UDP telemetry (udp.cpp).
 # The model itself needs no MATLAB or toolbox library: LIBS and SYSTEM_LIBS
-# in the generated .mk are empty (its -lws2_32 is only for rt_main/ext mode).
+# in the generated .mk are empty.
 PLATFORM_LDFLAGS := -static -m64
-PLATFORM_LDLIBS  := -lwinmm
+PLATFORM_LDLIBS  := -lwinmm -lws2_32
 
 # Run recipes with cmd.exe even if an sh.exe (e.g. Git for Windows) is on PATH,
 # so the commands below behave the same on every machine.

@@ -3,16 +3,20 @@
 //
 //   1. <model>_initialize()
 //   2. matlab_api::init(): name -> address table from the C API
-//   3. scheduler(): steps the model in quasi real time, logs overruns
+//   3. scheduler(): steps the model in quasi real time, logs overruns,
+//      and (with --udp) sends attitude telemetry after the steps
 //   4. <model>_terminate()
 //
 // Usage:  cse [--stop <s>] [--speed <x>] [--catchup] [--max-catchup <n>]
 //             [--overrun-log <file>] [--timing-log <file>] [--no-priority]
-//             [--list] [--watch <name,name,...>]
+//             [--list] [--watch <name,name,...>] [--udp <host:port>] [--udp-every <n>]
 //   --list             print every variable the C API exposes, then exit
 //   --watch <names>    print these variables at the end of the run, e.g.
 //                      plantState.q_true,nav.sig_att[2],ctrlCmd
 //                      (default: every bus member)
+//   --udp <host:port>  send an attitude packet (telemetry.hpp) over UDP,
+//                      e.g. --udp 127.0.0.1:5005 (":5005" = localhost)
+//   --udp-every <n>    send every n-th step (default 1 = 20 Hz)
 //   --stop <s>         stop after model time s (default: run until Ctrl+C)
 //   --speed <x>        1 = real time (default), 2 = twice as fast, 0 = no pacing
 //   --catchup          after an overrun, run late steps back to back to stay
@@ -27,6 +31,7 @@
 #include "model_binding.hpp"
 #include "scheduler.hpp"
 #include "matlab_api.hpp"
+#include "telemetry.hpp"
 
 #include <cstdio>
 #include <cstdlib>
@@ -39,12 +44,14 @@ static void usage(const char* exe)
     std::fprintf(stderr,
         "Usage: %s [--stop <s>] [--speed <x>] [--catchup] [--max-catchup <n>]\n"
         "          [--overrun-log <file>] [--timing-log <file>] [--no-priority]\n"
-        "          [--list] [--watch <name,name,...>]\n", exe);
+        "          [--list] [--watch <name,name,...>] [--udp <host:port>] [--udp-every <n>]\n", exe);
 }
 
 struct Args {
     bool        list = false;
     std::string watch;   // comma-separated names; empty = every bus member
+    std::string udp;     // host:port for telemetry; empty = off
+    unsigned    udpEvery = 1;
 };
 
 // Returns false (after printing why) on a bad command line.
@@ -71,6 +78,10 @@ static bool parseArgs(int argc, char** argv, SchedulerOptions& opts, Args& args)
             args.list = true;
         } else if (std::strcmp(a, "--watch") == 0 && hasValue) {
             args.watch = argv[++i];
+        } else if (std::strcmp(a, "--udp") == 0 && hasValue) {
+            args.udp = argv[++i];
+        } else if (std::strcmp(a, "--udp-every") == 0 && hasValue) {
+            args.udpEvery = static_cast<unsigned>(std::atoi(argv[++i]));
         } else {
             std::fprintf(stderr, "Unknown or incomplete option: %s\n", a);
             usage(argv[0]);
@@ -147,7 +158,30 @@ int main(int argc, char** argv)
         }
     }
 
+    // Attitude telemetry over UDP, sent from the scheduler after each step.
+    telemetry::Sender tm;
+    if (!args.udp.empty()) {
+        std::string host;
+        std::uint16_t port = 0;
+        if (!udpParseHostPort(args.udp, host, port)) {
+            std::fprintf(stderr, "--udp: expected host:port, got \"%s\"\n", args.udp.c_str());
+            MODEL_FN(terminate)();
+            return 2;
+        }
+        if (!tm.init(host, port, args.udpEvery)) {
+            std::fprintf(stderr, "%s\n", tm.error().c_str());
+            MODEL_FN(terminate)();
+            return 1;
+        }
+        opts.onStep = [&tm](double t) { tm.onStep(t); };
+    }
+
     const bool ok = scheduler(opts);
+
+    if (!args.udp.empty()) {
+        std::printf("telemetry: %llu packets sent, %llu dropped\n", tm.sent(), tm.dropped());
+        tm.close();
+    }
 
     std::printf("\nValues at t = %.3f s:\n", rtmGetT(MODEL_RTM));
     for (std::size_t i = 0; i < refs.size(); ++i) {
