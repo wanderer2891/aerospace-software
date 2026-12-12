@@ -40,3 +40,4 @@ codegen
 HANDOFF*
 build
 .vscode
+*.csv
