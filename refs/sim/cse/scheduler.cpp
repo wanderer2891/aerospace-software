@@ -205,8 +205,9 @@ bool scheduler(const SchedulerOptions& opts)
         timing.reserve(static_cast<std::size_t>(opts.stopTime / baseStep) + 2);
     }
 
+    // NUMST comes from the generated .mk (Sizes.numSampTimes is not filled in by GRT).
     std::printf("Scheduler: model %s, base step %g s (%g Hz), %d sample times, ",
-                MODEL_NAME, baseStep, 1.0 / baseStep, MODEL_RTM->Sizes.numSampTimes);
+                MODEL_NAME, baseStep, 1.0 / baseStep, static_cast<int>(NUMST));
     if (freeRun) {
         std::printf("free-running (no pacing)");
     } else {
