@@ -17,7 +17,7 @@
  * mapping is created in the session namespace as "Local\name".
  *
  * Backends: POSIX (Linux, macOS) and Win32 (MinGW / MSVC), selected by _WIN32.
- * The Win32 backend compiles with MinGW but is not tested yet.
+ * Both are tested: Linux (gcc 13, WSL) and Windows (MinGW 8.1).
  */
 #ifndef REFS_SHM_H
 #define REFS_SHM_H

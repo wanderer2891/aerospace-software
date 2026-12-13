@@ -92,8 +92,24 @@ signal the step overwrites them; use them for parameters, states or Data Stores.
 Any change to the config or a DCM header changes the layout hash: rebuild refs
 and the DCMs together (`make` does both).
 
-## Windows
+## Build and run (Windows)
 
-The shared-memory layer has a Win32 backend (`CreateFileMapping`, name
-`Local\refs_mid1`) and the Makefile includes `cse/setupWindows.mk`, so
-`mingw32-make` from `refs\sim` should work as for cse. Not tested on Windows yet.
+MinGW 8.1 (`C:\mingw81\bin`) and MATLAB R2023b headers, as for cse. The
+Makefile includes `cse/setupWindows.mk`; `make.bat` puts MinGW on PATH for
+that call and runs `mingw32-make` (set `MINGW_BIN` if MinGW is elsewhere).
+
+```
+cd refs\sim
+make                        :: build\mmap.exe, build\gen\*, build\refs.exe, build\orbit2viewer.exe
+```
+
+Three cmd windows, from the repo root:
+
+```
+refs\tools\orbit3dviewer\build\Release\orbit3dviewer.exe   :: or: refs\sim\cse\build\udp_monitor.exe
+cd refs\sim && build\orbit2viewer.exe                       :: waits for the sim
+cd refs\sim && build\refs.exe --stop 600
+```
+
+The shared memory is a Win32 file mapping (`CreateFileMapping`); the name
+`/refs_mid1` becomes `Local\refs_mid1`. Options are the same as on Linux.
