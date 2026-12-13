@@ -1,0 +1,44 @@
+# config_esim - REFS shared-memory configuration "mid1".
+#
+# Read by refs/mmap (run from refs/sim/Makefile), which generates
+#   build/gen/refs_shm_layout.h  the mega struct: one block per section below,
+#                                put in shared memory by the sim
+#   build/gen/scheduler2.cpp     the scheduler that replaces cse's: each base
+#                                step it does readPhysicalInputs() (DCM -> sim),
+#                                the model step, writePhysicalOutputs() (sim -> DCM),
+#                                each section at its own io_cycle
+#
+# Global settings (before the first section, optional):
+#   shm_name <name>          shared memory name (default /refs_<config folder>)
+#
+# One section per DCM:
+#   <section>:               section name = DCM name (a C identifier)
+#   <header path>            the DCM's struct header, relative to this file
+#   io_cycle <Hz>            exchange rate; the base rate (20 Hz) divided by an integer
+#   struct <type>            optional: struct type in the header (default <section>_t)
+#   binding capi|extern      optional: how sim variables are reached (default capi)
+#                              capi   - by name through the C API at start-up
+#                                       (signals, bus members, parameters, states)
+#                              extern - as a C expression on the generated code's
+#                                       globals, compiled in: e.g. Data Stores with
+#                                       ExportedGlobal storage, or
+#                                       cubesat_adcs_B.orbitState.r_eci
+#   <sim variable> <alias> [out|in]
+#                            alias = field of the DCM struct (may be nested, a.b)
+#                            out (default): sim -> DCM; in: DCM -> sim
+#                            "in" on a signal is overwritten by the next model
+#                            step: use it for parameters, states or Data Stores.
+# Comments start with '#'.
+
+shm_name /refs_mid1
+
+orbit2viewer:
+./../../dcm/orbit2viewer.h
+io_cycle 20 # Frequency in Hz
+#<native simulation simulink code generated variable>	<alias>
+orbitState.r_eci	r_eci
+orbitState.v_eci	v_eci
+orbitState.alt		alt
+orbitState.lat		lat
+orbitState.lon		lon
+orbitState.era		era
