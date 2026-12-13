@@ -39,3 +39,5 @@ codegen
 *.o
 HANDOFF*
 build
+.vscode
+*.csv

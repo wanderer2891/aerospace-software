@@ -27,7 +27,7 @@ function buses = defineCubeSatBuses(varargin)
 %   Elements with an empty unit are boolean flags; all others are double.
 %
 %   Vectors are columns [n 1], matching the explicit 3x1/4x1 sizes
-%   of the MATLAB Function outputs; scalars are 1. updateCubeSatToBuses.m
+%   of the MATLAB Function outputs; scalars are 1. legacy/building_scripts/updateCubeSatToBuses.m
 %   inserts a Reshape wherever a source is a 1-D vector.
 
     p = inputParser;

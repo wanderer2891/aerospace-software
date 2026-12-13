@@ -6,12 +6,12 @@
 %   Ts_fsw, ...). The numbers are in the data dictionary
 %   cubesat_adcs_data.sldd, linked by this line of cubesat_adcs.mdl:
 %       <P Name="DataDictionary">cubesat_adcs_data.sldd</P>
-%   The dictionary is filled by setupCubeSat.m from cubesat_params.m.
+%   The dictionary is filled by cubeStatInitEverything.m from cubesat_params.m.
 %
 %   Running this script only creates variables in the base workspace, for
 %   reading and checking. The model ignores them (base workspace access is
 %   off in the dictionary). To CHANGE a value for real, edit
-%   cubesat_params.m and run   setupCubeSat   (never with 'Rebuild', true).
+%   cubesat_params.m and run   cubeStatInitEverything.
 %
 %   The last section compares every value below with the dictionary.
 %

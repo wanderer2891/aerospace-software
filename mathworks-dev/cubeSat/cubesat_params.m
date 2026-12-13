@@ -1,8 +1,8 @@
 function P = cubesat_params()
 %CUBESAT_PARAMS Parameters of the CubeSat attitude simulation.
 %   Every top-level field of P becomes one entry in the Design Data section
-%   of cubesat_adcs_data.sldd (see setupCubeSat.m). This file is the source
-%   of truth: edit it here, then re-run setupCubeSat.
+%   of cubesat_adcs_data.sldd (see cubeStatInitEverything.m). This file is the source
+%   of truth: edit it here, then re-run cubeStatInitEverything.
 %
 %   Conventions used everywhere in the model and the FSW functions:
 %     - Quaternions are scalar first, q = [qs; qx; qy; qz], Hamilton product.
