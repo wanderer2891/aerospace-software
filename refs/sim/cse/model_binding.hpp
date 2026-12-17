@@ -22,6 +22,10 @@
 #define MODEL_NAME     CSE_STR(MODEL)
 #define MODEL_FN(fn)   CSE_CAT(MODEL, CSE_CAT(_, fn))
 #define MODEL_RTM      CSE_CAT(MODEL, _M)
+// The GRT global structs (state_hash.cpp hashes them):
+#define MODEL_B        CSE_CAT(MODEL, _B)     // block outputs
+#define MODEL_DW       CSE_CAT(MODEL, _DW)    // discrete states / work vectors
+#define MODEL_X        CSE_CAT(MODEL, _X)     // continuous states
 
 // The generated headers have no __cplusplus guards, so give them C linkage.
 extern "C" {

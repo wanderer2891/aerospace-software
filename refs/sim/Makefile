@@ -73,7 +73,7 @@ DCM_EXES    := $(addprefix $(BUILD_DIR)/,$(addsuffix $(EXE),$(DCM_NAMES)))
 MODEL_SRCS  := $(notdir $(wildcard $(MODEL_DIR)/$(MODEL).c $(MODEL_DIR)/$(MODEL)_data.c \
                 $(MODEL_DIR)/$(MODEL)_capi.c $(MODEL_DIR)/rtGetInf.c \
                 $(MODEL_DIR)/rtGetNaN.c $(MODEL_DIR)/rt_nonfinite.c))
-CSE_SRCS    := main.cpp matlab_api.cpp udp.cpp telemetry.cpp
+CSE_SRCS    := main.cpp matlab_api.cpp udp.cpp telemetry.cpp state_hash.cpp
 
 GEN_DEFINES := $(filter -D%,$(file <$(GEN_MK)))
 ifeq ($(strip $(GEN_DEFINES)),)

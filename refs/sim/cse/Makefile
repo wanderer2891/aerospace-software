@@ -65,7 +65,7 @@ MODEL_SRCS  := $(notdir $(wildcard $(MODEL_DIR)/$(MODEL).c $(MODEL_DIR)/$(MODEL)
                 $(MODEL_DIR)/rtGetNaN.c $(MODEL_DIR)/rt_nonfinite.c))
 
 # --- Hand-written C++ sources (picked up as they are added) ------------------
-CXX_SRCS    := $(wildcard main.cpp scheduler.cpp matlab_api.cpp udp.cpp telemetry.cpp)
+CXX_SRCS    := $(wildcard main.cpp scheduler.cpp matlab_api.cpp udp.cpp telemetry.cpp state_hash.cpp)
 
 # --- Defines -----------------------------------------------------------------
 # Taken from the generated $(MODEL).mk, so NUMST, NCSTATES, TID01EQ, MAT_FILE

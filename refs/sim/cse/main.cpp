@@ -10,6 +10,7 @@
 // Usage:  cse [--stop <s>] [--speed <x>] [--catchup] [--max-catchup <n>]
 //             [--overrun-log <file>] [--timing-log <file>] [--no-priority]
 //             [--list] [--watch <name,name,...>] [--udp <host:port>] [--udp-every <n>]
+//             [--seed <n>] [--hash-every <n>] [--hash-log <file>]
 //   --list             print every variable the C API exposes, then exit
 //   --watch <names>    print these variables at the end of the run, e.g.
 //                      plantState.q_true,nav.sig_att[2],ctrlCmd
@@ -25,6 +26,12 @@
 //   --overrun-log <f>  overrun CSV (default overruns.csv, "" to disable)
 //   --timing-log <f>   CSV with the timing of every step (default: off)
 //   --no-priority      keep the normal thread priority (Windows)
+//   --seed <n>         noise seed set: adds n*1000 to every RandomNumber block's
+//                      Seed parameter (0 = the model's own seeds, default)
+//   --hash-every <n>   hash the model state after every n-th step (default 20
+//                      = 1 s; 0 = off). See state_hash.hpp.
+//   --hash-log <f>     write those hashes as CSV (step,t,hash): compare two
+//                      runs with fc /b or cmp (test_determinism.bat / .sh)
 //
 // Builds with MinGW 8.1 (Windows) and gcc/g++ (Linux) through the Makefile.
 
@@ -32,10 +39,12 @@
 #include "scheduler.hpp"
 #include "matlab_api.hpp"
 #include "telemetry.hpp"
+#include "state_hash.hpp"
 
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -44,7 +53,8 @@ static void usage(const char* exe)
     std::fprintf(stderr,
         "Usage: %s [--stop <s>] [--speed <x>] [--catchup] [--max-catchup <n>]\n"
         "          [--overrun-log <file>] [--timing-log <file>] [--no-priority]\n"
-        "          [--list] [--watch <name,name,...>] [--udp <host:port>] [--udp-every <n>]\n", exe);
+        "          [--list] [--watch <name,name,...>] [--udp <host:port>] [--udp-every <n>]\n"
+        "          [--seed <n>] [--hash-every <n>] [--hash-log <file>]\n", exe);
 }
 
 struct Args {
@@ -52,6 +62,9 @@ struct Args {
     std::string watch;   // comma-separated names; empty = every bus member
     std::string udp;     // host:port for telemetry; empty = off
     unsigned    udpEvery = 1;
+    unsigned    seed = 0;        // 0 = the model's own seeds
+    unsigned    hashEvery = 20;  // steps between state hashes (0 = off)
+    std::string hashLog;         // CSV of the hashes; empty = off
 };
 
 // Returns false (after printing why) on a bad command line.
@@ -82,6 +95,12 @@ static bool parseArgs(int argc, char** argv, SchedulerOptions& opts, Args& args)
             args.udp = argv[++i];
         } else if (std::strcmp(a, "--udp-every") == 0 && hasValue) {
             args.udpEvery = static_cast<unsigned>(std::atoi(argv[++i]));
+        } else if (std::strcmp(a, "--seed") == 0 && hasValue) {
+            args.seed = static_cast<unsigned>(std::strtoul(argv[++i], nullptr, 10));
+        } else if (std::strcmp(a, "--hash-every") == 0 && hasValue) {
+            args.hashEvery = static_cast<unsigned>(std::atoi(argv[++i]));
+        } else if (std::strcmp(a, "--hash-log") == 0 && hasValue) {
+            args.hashLog = argv[++i];
         } else {
             std::fprintf(stderr, "Unknown or incomplete option: %s\n", a);
             usage(argv[0]);
@@ -116,6 +135,49 @@ static std::vector<std::string> watchList(const std::string& csv)
     return names;
 }
 
+// --seed: one integer selects a whole set of noise seeds, so a Monte Carlo
+// run is reproducible from (binary, seed) alone.
+// WHY offset rather than replace: the model's seeds differ per block and per
+// axis (101..106, 201..203); adding seed*1000 keeps them all distinct, and
+// seed 0 is exactly the model as built. Generic: every block parameter whose
+// C API name ends in "/Seed" (RandomNumber blocks), no model-specific code.
+// The RNG state (DWork RandSeed) is derived from the Seed parameters inside
+// <model>_initialize(), so we run initialize() again afterwards; it memsets
+// every state, so the second call starts from scratch.
+// RTOS equivalent: seeding is configuration loaded before the scheduler
+// starts, never changed while tasks run.
+static bool applySeed(unsigned seed)
+{
+    if (seed == 0) {
+        return true;
+    }
+    const std::string suffix = "/Seed";
+    unsigned blocks = 0;
+    const std::vector<matlab_api::Variable>& vars = matlab_api::variables();
+    for (std::size_t i = 0; i < vars.size(); ++i) {
+        const matlab_api::Variable& v = vars[i];
+        if (v.kind != matlab_api::Kind::BlockParameter || v.name.size() < suffix.size() ||
+            v.name.compare(v.name.size() - suffix.size(), suffix.size(), suffix) != 0) {
+            continue;
+        }
+        matlab_api::Ref r;
+        r.var = &v;
+        r.first = 0;
+        r.count = v.numel;
+        for (std::size_t k = 0; k < r.count; ++k) {
+            matlab_api::write(r, k, matlab_api::read(r, k) + 1000.0 * seed);
+        }
+        ++blocks;
+    }
+    if (blocks == 0) {
+        std::fprintf(stderr, "--seed: the model has no RandomNumber Seed parameters\n");
+        return false;
+    }
+    MODEL_FN(initialize)();
+    std::printf("seed %u: %u RandomNumber blocks reseeded (+%u)\n", seed, blocks, 1000u * seed);
+    return rtmGetErrorStatus(MODEL_RTM) == NULL;
+}
+
 int main(int argc, char** argv)
 {
     SchedulerOptions opts;
@@ -140,6 +202,10 @@ int main(int argc, char** argv)
         matlab_api::printCatalog(stdout);
         MODEL_FN(terminate)();
         return 0;
+    }
+    if (!applySeed(args.seed)) {
+        MODEL_FN(terminate)();
+        return 1;
     }
     const std::size_t nSignals = matlab_api::leaves(matlab_api::Kind::Signal).size();
     std::printf("matlab_api: %lu variables, %lu signal leaves (run with --list to see them)\n",
@@ -176,7 +242,39 @@ int main(int argc, char** argv)
         opts.onStep = [&tm](double t) { tm.onStep(t); };
     }
 
+    // State hash every N steps (recorded in memory, written after the run).
+    state_hash::Recorder hashes;
+    const double baseStep = MODEL_RTM->Timing.stepSize0;
+    const std::size_t hashCap = (args.hashEvery == 0) ? 0 :
+        (opts.stopTime > 0.0 ? static_cast<std::size_t>(opts.stopTime / baseStep) / args.hashEvery + 2
+                             : 100000);
+    if (!hashes.init(args.hashEvery, hashCap)) {
+        std::fprintf(stderr, "state_hash: out of memory\n");
+        MODEL_FN(terminate)();
+        return 1;
+    }
+    unsigned long long stepIndex = 0;
+    const std::function<void(double)> telemetryOnStep = opts.onStep;
+    opts.onStep = [&](double t) {
+        hashes.onStep(stepIndex++, t);
+        if (telemetryOnStep) telemetryOnStep(t);
+    };
+
     const bool ok = scheduler(opts);
+
+    // Final hash: one number that sums up the whole run.
+    std::printf("state hash: %016llx at t = %.3f s (seed %u)\n",
+                static_cast<unsigned long long>(state_hash::modelHash()),
+                rtmGetT(MODEL_RTM), args.seed);
+    if (!args.hashLog.empty()) {
+        char header[160];
+        std::snprintf(header, sizeof header, "cse state hashes: model %s, seed %u, every %u steps",
+                      MODEL_NAME, args.seed, args.hashEvery);
+        if (hashes.writeCsv(args.hashLog, header)) {
+            std::printf("Wrote %s (%lu hashes)\n", args.hashLog.c_str(),
+                        static_cast<unsigned long>(hashes.size()));
+        }
+    }
 
     if (!args.udp.empty()) {
         std::printf("telemetry: %llu packets sent, %llu dropped\n", tm.sent(), tm.dropped());

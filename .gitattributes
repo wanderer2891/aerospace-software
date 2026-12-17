@@ -26,3 +26,7 @@
 *.pdf binary
 *.png binary
 *.xlsx binary
+
+# Shell scripts run inside Linux containers: keep LF even with core.autocrlf=true.
+*.sh text eol=lf
+Dockerfile text eol=lf
