@@ -4,8 +4,9 @@
 #   Windows -> setupWindows.mk   (run "make" from cmd: make.bat calls mingw32-make)
 #   Linux   -> setupLinux.mk
 #
-# Targets:  all (default), run, monitor, clean, info
+# Targets:  all (default), run, monitor, test, clean, info
 #   monitor: build/udp_monitor, prints the --udp attitude packets
+#   test:    telemetry unit test, scheduler test, determinism test (tests/)
 # Override on the command line if needed, e.g.
 #   make MODEL=cubesat_adcs CODEGEN_DIR=../path/to/folder/with/<model>_grt_rtw
 #
@@ -51,6 +52,7 @@ GEN_MK      := $(MODEL_DIR)/$(MODEL).mk
 BUILD_DIR   ?= build
 TARGET      := $(BUILD_DIR)/cse$(EXE)
 MONITOR     := $(BUILD_DIR)/udp_monitor$(EXE)
+TEST_TM     := $(BUILD_DIR)/test_telemetry$(EXE)
 
 ifeq ($(wildcard $(GEN_MK)),)
   $(error $(GEN_MK) not found. Generate code first (slbuild('$(MODEL)')) or set CODEGEN_DIR)
@@ -107,7 +109,7 @@ override LDLIBS   += $(PLATFORM_LDLIBS) -lm
 # ---------------------------------------------------------------------------
 # Rules
 # ---------------------------------------------------------------------------
-.PHONY: all run monitor clean info
+.PHONY: all run monitor test clean info
 
 all: $(TARGET)
 
@@ -120,6 +122,21 @@ monitor: $(MONITOR)
 
 $(MONITOR): tools/udp_monitor.cpp $(wildcard *.hpp) $(BUILD_DIR)/udp.o
 	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ tools/udp_monitor.cpp $(BUILD_DIR)/udp.o $(LDLIBS)
+
+# Tests: the unit test, then the two scripts against build/cse.
+ifeq ($(PLATFORM),windows)
+  RUN_TEST = tests\$1.bat
+else
+  RUN_TEST = sh tests/$1.sh
+endif
+
+test: $(TARGET) $(TEST_TM)
+	$(call FIXPATH,$(TEST_TM))
+	$(call RUN_TEST,test_scheduler)
+	$(call RUN_TEST,test_determinism)
+
+$(TEST_TM): tests/test_telemetry.cpp telemetry.hpp | $(BUILD_DIR)
+	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ tests/test_telemetry.cpp $(LDLIBS)
 
 # Rebuild on any header change (simple and safe for a handful of files).
 $(BUILD_DIR)/%.o: %.cpp $(wildcard *.hpp) | $(BUILD_DIR)

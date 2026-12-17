@@ -123,9 +123,8 @@ void Sender::onStep(double t)
 
     AttitudePacket p;
     std::memset(&p, 0, sizeof p);
-    p.magic   = kMagic;
-    p.version = kVersion;
-    p.size    = static_cast<std::uint16_t>(sizeof p);
+    // seq counts packets *built*, not packets sent: a send that fails still
+    // uses its number, so the receiver sees the gap and counts it as lost.
     p.seq     = seq_++;
     p.t       = t;
     copyFields(g_fields, kNumFields, p);
@@ -142,6 +141,7 @@ void Sender::onStep(double t)
         }
     }
 
+    seal(p);   // header + CRC, last
     if (udpSend(sock_, &p, sizeof p) == static_cast<int>(sizeof p)) {
         ++sent_;
     } else {

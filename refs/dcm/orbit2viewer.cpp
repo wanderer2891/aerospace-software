@@ -9,7 +9,7 @@
 // A separate process. It attaches to the block the refs sim created, reads the
 // orbit2viewer section (orbit2viewer.h, filled by scheduler2.cpp at its
 // io_cycle) with the sequence lock, and sends each new frame to the viewer as
-// a cse telemetry packet (telemetry.hpp, version 2, kFlagOrbit set). The
+// a cse telemetry packet (telemetry.hpp, kFlagOrbit set, CRC by seal()). The
 // viewer is unchanged: it cannot tell whether cse or this DCM sent the packet.
 // The attitude fields are not part of this DCM: they are sent as identity.
 // Stops when the sim stops (or Ctrl+C).
@@ -142,6 +142,7 @@ int main(int argc, char** argv)
             pkt.lat = o.lat;
             pkt.lon = o.lon;
             pkt.era = o.era;
+            telemetry::seal(pkt);   // CRC over the finished packet
             if (udpSend(sock, &pkt, sizeof pkt) == static_cast<int>(sizeof pkt)) {
                 ++sent;
                 ++pkt.seq;

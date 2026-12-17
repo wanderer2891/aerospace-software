@@ -62,13 +62,15 @@ int main(int argc, char** argv)
                 "alt km", "lat", "lon", "flags");
 
     telemetry::AttitudePacket p;
+    unsigned char buf[2048];
     bool haveSeq = false;
     std::uint32_t nextSeq = 0;
-    unsigned long long received = 0, lost = 0, bad = 0;
+    double lastT = -1.0;
+    unsigned long long received = 0, lost = 0, bad = 0, crcErrors = 0, timeErrors = 0;
 
     while (!g_stop) {
         std::string from;
-        const int n = udpReceive(s, &p, sizeof p, 200, &from);
+        const int n = udpReceive(s, buf, sizeof buf, 200, &from);
         if (n == 0) {
             continue;
         }
@@ -76,12 +78,24 @@ int main(int argc, char** argv)
             std::fprintf(stderr, "%s\n", s.lastError.c_str());
             break;
         }
-        if (n != static_cast<int>(sizeof p) || p.magic != telemetry::kMagic ||
-            p.version != telemetry::kVersion || p.size != sizeof p) {
+        const telemetry::Check c = telemetry::check(buf, static_cast<std::size_t>(n), p);
+        if (c == telemetry::Check::BadCrc) {
+            ++crcErrors;
+            std::printf("  (CRC error, packet dropped)\n");
+            continue;
+        }
+        if (c != telemetry::Check::Ok) {
             ++bad;
             continue;
         }
         ++received;
+        // Sim time must move forward: a packet older than the last one is a
+        // reorder or a sim restart, not new data.
+        if (p.t <= lastT) {
+            ++timeErrors;
+            std::printf("  (sim time went back %.3f -> %.3f s)\n", lastT, p.t);
+        }
+        lastT = p.t;
         if (haveSeq && p.seq != nextSeq) {
             if (p.seq > nextSeq) lost += p.seq - nextSeq;
             std::printf("  (sequence jump %u -> %u)\n", nextSeq, p.seq);
@@ -106,7 +120,8 @@ int main(int argc, char** argv)
                                 telemetry::kFlagSatZ)) ? "SAT" : "");
         std::fflush(stdout);
     }
-    std::printf("\n%llu packets, %llu lost, %llu malformed\n", received, lost, bad);
+    std::printf("\n%llu packets, %llu lost, %llu CRC errors, %llu time reversals, %llu malformed\n",
+                received, lost, crcErrors, timeErrors, bad);
     udpClose(s);
     return 0;
 }

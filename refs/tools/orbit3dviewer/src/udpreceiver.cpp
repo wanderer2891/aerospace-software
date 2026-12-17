@@ -51,10 +51,8 @@ void UdpReceiver::run()
         if (n == 0) continue;
 
         telemetry::AttitudePacket p;
-        if (n != static_cast<int>(sizeof p)) { ++invalid_; continue; }
-        std::memcpy(&p, buf, sizeof p);
-        if (p.magic != telemetry::kMagic || p.version != telemetry::kVersion ||
-            p.size != sizeof p) {
+        // Length, magic, version and CRC (telemetry.hpp, version 3).
+        if (telemetry::check(buf, static_cast<std::size_t>(n), p) != telemetry::Check::Ok) {
             ++invalid_;
             continue;
         }
