@@ -11,12 +11,12 @@ OUT=${TMPDIR:-/tmp}/cse_sched_$$.txt
 fail() { echo "FAIL: $1"; cat "$OUT"; rm -f "$OUT"; exit 1; }
 
 # 1 + 2: 1.5 ms of work against a 1 ms budget, as fast as possible.
-"$EXE" --speed 0 --stop 10 --overrun-log "" --watch stMeas.valid --burn 1500 > "$OUT" 2>&1
+"$EXE" --speed 0 --stop 10 --overrun-log "" --watch stMeas.valid --no-priority --burn 1500 > "$OUT" 2>&1
 grep -q "heap allocations in loop: 0$" "$OUT" || fail "heap allocations in the loop"
 grep "task burn" "$OUT" | grep -q " 0 budget overruns" && fail "budget overrun not detected"
 
 # no false alarm: 100 us against 1 ms
-"$EXE" --speed 0 --stop 10 --overrun-log "" --watch stMeas.valid --burn 100 > "$OUT" 2>&1
+"$EXE" --speed 0 --stop 10 --overrun-log "" --watch stMeas.valid --no-priority --burn 100 > "$OUT" 2>&1
 grep "task burn" "$OUT" | grep -q " 0 budget overruns" || fail "budget overrun reported for a task within budget"
 
 # 3: 60 ms of work in a 50 ms frame, in real time (2 s of model time)

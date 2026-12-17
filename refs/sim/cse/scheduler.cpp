@@ -150,9 +150,10 @@ void clockInit(bool raisePriority)
     g_fifo   = pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp) == 0;
     g_locked = mlockall(MCL_CURRENT | MCL_FUTURE) == 0;
     if (!g_fifo || !g_locked) {
-        std::fprintf(stderr, "scheduler: %s%s not permitted, running without "
+        std::fprintf(stderr, "scheduler: %s not permitted, running without "
                              "(root / CAP_SYS_NICE needed; --no-priority hides this)\n",
-                     g_fifo ? "" : "SCHED_FIFO ", g_locked ? "" : "mlockall");
+                     !g_fifo && !g_locked ? "SCHED_FIFO and mlockall" :
+                     !g_fifo ? "SCHED_FIFO" : "mlockall");
     }
 }
 

@@ -30,7 +30,7 @@ rmdir /s /q "%OUT%"
 exit /b 0
 
 :run
-"%EXE%" --speed 0 --stop %STOP% --overrun-log "" --hash-every 20 --seed %1 --hash-log "%OUT%\%2.csv" --watch stMeas.valid > "%OUT%\%2.txt"
+"%EXE%" --speed 0 --stop %STOP% --overrun-log "" --no-priority --hash-every 20 --seed %1 --hash-log "%OUT%\%2.csv" --watch stMeas.valid > "%OUT%\%2.txt"
 exit /b %ERRORLEVEL%
 
 :fail_run

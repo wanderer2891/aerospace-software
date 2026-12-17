@@ -113,3 +113,34 @@ cd refs\sim && build\refs.exe --stop 600
 
 The shared memory is a Win32 file mapping (`CreateFileMapping`); the name
 `/refs_mid1` becomes `Local\refs_mid1`. Options are the same as on Linux.
+
+## Determinism, scheduling, telemetry integrity, Monte Carlo
+
+Added for the 2026-12-18 demo (cse, so refs gets them too):
+
+- **State hash** (`sim/cse/state_hash.*`): FNV-1a 64 of the model's B, DW and X
+  structs plus time, every `--hash-every` steps (default 20 = 1 s), kept in
+  memory and written with `--hash-log file`. The final hash is printed after
+  every run. `--seed n` adds n*1000 to every RandomNumber block's Seed.
+  Windows and Linux builds give different hashes (from t = 4 s on: different
+  compilers and libm); the same build always gives the same hashes.
+- **RTOS-style scheduler** (`sim/cse/scheduler.*`): a fixed table of periodic
+  tasks after the model step, run by priority, with per-task budgets,
+  frame overrun detection, load shedding and a count of heap allocations
+  made inside the loop (must be 0). `--burn <us>` adds a synthetic 5 Hz task.
+- **Telemetry v3** (`sim/cse/telemetry.hpp`): seq, sim time and a CRC-16
+  (CCSDS CRC) on every packet; `seal()` on send, `check()` on receive.
+- **Tests**: `cd sim/cse && make test` (telemetry unit test, scheduler test,
+  run-twice determinism test).
+- **Docker** (`docker/`): `build_image.ps1` (or `.sh`) stages the cse sources,
+  the generated code and 7 MATLAB headers, builds `cubesat-sim` on Ubuntu
+  24.04 and runs the tests during the build. Then
+
+  ```
+  docker run --rm -v "%CD%\mc_out:/out" cubesat-sim --seeds 1-16 --stop 86400
+  ```
+
+  runs 16 seeds in parallel (one process each, `xargs -P`), writes
+  `summary.csv` (final hash, pointing and estimation error per seed) and
+  reruns the first seed to check it reproduces. The image contains MathWorks
+  headers: keep it local.
