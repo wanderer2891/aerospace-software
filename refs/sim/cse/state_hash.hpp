@@ -24,6 +24,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <string>
+#include <vector>
 
 namespace state_hash {
 
@@ -78,6 +79,56 @@ private:
     unsigned    every_    = 0;
     unsigned long long dropped_ = 0;
     Record      last_     = Record();
+};
+
+// Per-variable hashes, to trace a divergence back to a signal, a state, a
+// parameter and the model block that owns it (--hash-detail).
+//
+// WHY: the whole-state hash says *when* two runs diverge, not *where*. This
+// keeps, at every checkpoint, one hash per variable the C API exposes
+// (signals and bus members, states, model and block parameters) plus one
+// per global struct (@B block outputs, @DW discrete states / RNG state,
+// @X continuous states). Comparing two such files (tools/hash_trace.sh)
+// gives the first checkpoint where each variable differs, in the order the
+// difference spread through the model, and the block path of each one.
+//
+// Coverage: @B, @DW and @X cover the whole state; the named rows cover what
+// the C API exposes (test points, states, tunable parameters). A difference
+// seen only in @B or @DW is in a signal that is not a test point: make it one
+// in the model to see it by name.
+//
+// Same rules as Recorder: allocates in init() only, record() is safe in the loop.
+// Step number of a checkpoint taken before the first step (written as -1).
+const unsigned long long kInitStep = ~0ULL;
+
+class DetailRecorder {
+public:
+    // capacity: checkpoints kept. Needs matlab_api::init() first.
+    bool init(std::size_t capacity);
+
+    void record(unsigned long long step, double t);
+
+    std::size_t numVariables() const { return items_.size(); }
+    std::size_t size() const         { return size_; }
+
+    // Long CSV "step,t_s,name,kind,block,hash", one row per variable per
+    // checkpoint; like the whole-state log, no wall-clock data.
+    bool writeCsv(const std::string& path, const char* header) const;
+
+private:
+    struct Item {
+        std::string name;    // C API name, or @B / @DW / @X
+        std::string kind;    // signal, state, block param, ...
+        std::string block;   // owning block path ("" for model parameters)
+        const void* address;
+        std::size_t bytes;
+    };
+    std::vector<Item>               items_;
+    std::vector<unsigned long long> steps_;
+    std::vector<double>             times_;
+    std::vector<std::uint64_t>      hashes_;   // capacity x items, row-major
+    std::size_t capacity_ = 0;
+    std::size_t size_     = 0;
 };
 
 }  // namespace state_hash

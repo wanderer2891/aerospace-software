@@ -10,7 +10,8 @@
 // Usage:  cse [--stop <s>] [--speed <x>] [--catchup] [--max-catchup <n>]
 //             [--overrun-log <file>] [--timing-log <file>] [--no-priority]
 //             [--list] [--watch <name,name,...>] [--udp <host:port>] [--udp-every <n>]
-//             [--seed <n>] [--hash-every <n>] [--hash-log <file>] [--burn <us>]
+//             [--seed <n>] [--hash-every <n>] [--hash-log <file>] [--hash-detail <file>]
+//             [--burn <us>]
 //   --list             print every variable the C API exposes, then exit
 //   --watch <names>    print these variables at the end of the run, e.g.
 //                      plantState.q_true,nav.sig_att[2],ctrlCmd
@@ -32,6 +33,11 @@
 //                      = 1 s; 0 = off). See state_hash.hpp.
 //   --hash-log <f>     write those hashes as CSV (step,t,hash): compare two
 //                      runs with fc /b or cmp (test_determinism.bat / .sh)
+//   --hash-detail <f>  also write one hash per C API variable (signals, states,
+//                      parameters, with their block paths) at each of those
+//                      checkpoints: compare two runs with tools/hash_trace.sh to
+//                      see which variable diverged first and where it is in the
+//                      model and the generated code
 //   --burn <us>        add a 5 Hz "payload" task that busy-waits <us> microseconds
 //                      (budget 1000 us): shows budget overruns, frame overruns
 //                      and load shedding on demand
@@ -57,7 +63,8 @@ static void usage(const char* exe)
         "Usage: %s [--stop <s>] [--speed <x>] [--catchup] [--max-catchup <n>]\n"
         "          [--overrun-log <file>] [--timing-log <file>] [--no-priority]\n"
         "          [--list] [--watch <name,name,...>] [--udp <host:port>] [--udp-every <n>]\n"
-        "          [--seed <n>] [--hash-every <n>] [--hash-log <file>] [--burn <us>]\n", exe);
+        "          [--seed <n>] [--hash-every <n>] [--hash-log <file>] [--hash-detail <file>]\n"
+        "          [--burn <us>]\n", exe);
 }
 
 struct Args {
@@ -68,6 +75,7 @@ struct Args {
     unsigned    seed = 0;        // 0 = the model's own seeds
     unsigned    hashEvery = 20;  // steps between state hashes (0 = off)
     std::string hashLog;         // CSV of the hashes; empty = off
+    std::string hashDetail;      // CSV of per-variable hashes; empty = off
     double      burnUs = 0.0;    // > 0: add the synthetic 5 Hz load task
 };
 
@@ -105,6 +113,8 @@ static bool parseArgs(int argc, char** argv, SchedulerOptions& opts, Args& args)
             args.hashEvery = static_cast<unsigned>(std::atoi(argv[++i]));
         } else if (std::strcmp(a, "--hash-log") == 0 && hasValue) {
             args.hashLog = argv[++i];
+        } else if (std::strcmp(a, "--hash-detail") == 0 && hasValue) {
+            args.hashDetail = argv[++i];
         } else if (std::strcmp(a, "--burn") == 0 && hasValue) {
             args.burnUs = std::atof(argv[++i]);
         } else {
@@ -192,9 +202,16 @@ static void telemetryTask(void* ctx, unsigned long long, double t)
     static_cast<telemetry::Sender*>(ctx)->onStep(t);
 }
 
+struct HashTaskCtx {
+    state_hash::Recorder*       whole;
+    state_hash::DetailRecorder* detail;   // nullptr without --hash-detail
+};
+
 static void hashTask(void* ctx, unsigned long long tick, double t)
 {
-    static_cast<state_hash::Recorder*>(ctx)->record(tick, t);
+    HashTaskCtx* c = static_cast<HashTaskCtx*>(ctx);
+    c->whole->record(tick, t);
+    if (c->detail != nullptr) c->detail->record(tick, t);
 }
 
 // Stand-in for a payload or housekeeping job whose run time we control.
@@ -294,6 +311,22 @@ int main(int argc, char** argv)
         MODEL_FN(terminate)();
         return 1;
     }
+    state_hash::DetailRecorder detail;
+    HashTaskCtx hashCtx = { &hashes, nullptr };
+    if (!args.hashDetail.empty() && args.hashEvery > 0) {
+        if (!detail.init(hashCap + 1)) {   // + the initial checkpoint
+            std::fprintf(stderr, "state_hash: out of memory for --hash-detail\n");
+            MODEL_FN(terminate)();
+            return 1;
+        }
+        hashCtx.detail = &detail;
+        // Checkpoint "-1": the state after initialize() and --seed, before the
+        // first step, so a difference in configuration (a seed, a parameter)
+        // shows up alone, before the first step spreads it.
+        detail.record(state_hash::kInitStep, rtmGetT(MODEL_RTM));
+        std::printf("state_hash: detail on, %lu variables per checkpoint\n",
+                    static_cast<unsigned long>(detail.numVariables()));
+    }
     if (args.burnUs > 0.0) {
         // Priority 2 at 5 Hz: rate-monotonic between telemetry (20 Hz) and
         // the hash (1 Hz). Budget 1 ms: --burn 1500 shows budget overruns,
@@ -317,10 +350,10 @@ int main(int argc, char** argv)
         t.divider = args.hashEvery;
         t.offset = 1;
         t.priority = 3;
-        t.budgetUs = 100.0;
+        t.budgetUs = hashCtx.detail ? 300.0 : 100.0;
         t.sheddable = false;
         t.fn = hashTask;
-        t.ctx = &hashes;
+        t.ctx = &hashCtx;
         opts.addTask(t);
     }
 
@@ -337,6 +370,16 @@ int main(int argc, char** argv)
         if (hashes.writeCsv(args.hashLog, header)) {
             std::printf("Wrote %s (%lu hashes)\n", args.hashLog.c_str(),
                         static_cast<unsigned long>(hashes.size()));
+        }
+    }
+    if (hashCtx.detail != nullptr) {
+        char header[160];
+        std::snprintf(header, sizeof header, "cse state hash detail: model %s, seed %u, every %u steps",
+                      MODEL_NAME, args.seed, args.hashEvery);
+        if (detail.writeCsv(args.hashDetail, header)) {
+            std::printf("Wrote %s (%lu checkpoints x %lu variables)\n", args.hashDetail.c_str(),
+                        static_cast<unsigned long>(detail.size()),
+                        static_cast<unsigned long>(detail.numVariables()));
         }
     }
 

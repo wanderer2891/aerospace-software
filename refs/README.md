@@ -124,6 +124,20 @@ Added for the 2026-12-18 demo (cse, so refs gets them too):
   every run. `--seed n` adds n*1000 to every RandomNumber block's Seed.
   Windows and Linux builds give different hashes (from t = 4 s on: different
   compilers and libm); the same build always gives the same hashes.
+  Hashes are taken at model time, not wall time, so pacing (`--speed`) and
+  machine load never change them.
+- **Tracing a divergence** (`--hash-detail file`, `sim/cse/tools/hash_trace.sh`):
+  one hash per C API variable (signals, states, block and model parameters,
+  with their block paths) at each checkpoint, plus a checkpoint before the
+  first step. `hash_trace.sh a.csv b.csv` lists the variables that differ,
+  first one first, with the Simulink block and the line of the generated C:
+
+  ```
+  cd sim/cse
+  build/cse --speed 0 --stop 2 --hash-every 1 --seed 1 --hash-detail a.csv --overrun-log ""
+  build/cse --speed 0 --stop 2 --hash-every 1 --seed 2 --hash-detail b.csv --overrun-log ""
+  sh tools/hash_trace.sh a.csv b.csv
+  ```
 - **RTOS-style scheduler** (`sim/cse/scheduler.*`): a fixed table of periodic
   tasks after the model step, run by priority, with per-task budgets,
   frame overrun detection, load shedding and a count of heap allocations
@@ -143,4 +157,19 @@ Added for the 2026-12-18 demo (cse, so refs gets them too):
   runs 16 seeds in parallel (one process each, `xargs -P`), writes
   `summary.csv` (final hash, pointing and estimation error per seed) and
   reruns the first seed to check it reproduces. The image contains MathWorks
-  headers: keep it local.
+  headers: keep it local. On Linux/WSL: `sh docker/build_image.sh`, and
+  `docker run --rm --user $(id -u):$(id -g) -v "$PWD/mc_out:/out" cubesat-sim ...`.
+
+  Real time: `--realtime` (or `--speed x`) paces every run against the wall
+  clock and adds overruns, max start latency, max lateness and `rt_prio`
+  (SCHED_FIFO granted?) to `summary.csv`. Give the container the rights, as
+  root, and keep `--stop` short (a run lasts `--stop` seconds):
+
+  ```
+  docker run --rm --cap-add SYS_NICE --cap-add IPC_LOCK -v "$PWD/mc_out:/out" \
+      cubesat-sim --seeds 1-4 --stop 60 --realtime
+  ```
+
+  The verify step reruns the first seed free-running: matching hashes show
+  that pacing does not change the results. `--detail` also writes
+  `seed_<n>.detail.csv` for `hash_trace.sh`.

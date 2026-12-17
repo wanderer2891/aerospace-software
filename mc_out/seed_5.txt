@@ -1,0 +1,20 @@
+seed 5: 3 RandomNumber blocks reseeded (+5000)
+matlab_api: 82 variables, 29 signal leaves (run with --list to see them)
+Scheduler: model cubesat_adcs, base step 0.05 s (20 Hz), 4 sample times, free-running (no pacing), stop at t = 6000 s. Ctrl+C to stop.
+  task             rate      prio  budget    shed
+  model step      20.00 Hz     0  -         no
+  state hash       1.00 Hz     3  100 us    no
+
+Scheduler stopped (stop time reached): 120001 steps, model t = 6000.050 s, wall 0.187 s
+  exec min/mean/max = 0.4 / 1.4 / 808.6 us, max start latency 0.0 us
+  0 overruns (0 missed periods, 0 resyncs), max lateness 0.0 us
+  task state hash       6000 runs, exec mean/max 1.2 / 67.6 us, 0 budget overruns, 0 shed
+  heap allocations in loop: 0
+state hash: 9a195683caa5081f at t = 6000.050 s (seed 5)
+Wrote /out/seed_5.hashes.csv (6000 hashes)
+
+Values at t = 6000.050 s:
+  plantState.q_true            [0.9237827804, 0.1023761146, 0.2044813006, 0.3071349923]
+  ref.q_ref                    [0.9238795325, 0.1022764494, 0.2045528988, 0.3068293482]
+  nav.q_est                    [0.9237809368, 0.1024031163, 0.2044867951, 0.3071278775]
+wall_s 0.194
