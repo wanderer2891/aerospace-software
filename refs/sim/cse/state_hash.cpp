@@ -52,6 +52,11 @@ void Recorder::onStep(unsigned long long step, double t)
     if (every_ == 0 || (step + 1) % every_ != 0) {
         return;
     }
+    record(step, t);
+}
+
+void Recorder::record(unsigned long long step, double t)
+{
     last_.step = step;
     last_.t    = t;
     last_.hash = modelHash();

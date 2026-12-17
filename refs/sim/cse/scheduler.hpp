@@ -12,6 +12,27 @@
 //   deadline      = R_k + P            (the next release)
 //   overrun       = end > deadline,  lateness = end - deadline
 //   missed        = release instants that went by during the overrun
+//
+// RTOS-style task table (added for the demo). On top of the model step, the
+// loop runs a fixed table of periodic tasks (telemetry, state hash, ...):
+//   - fixed rates: each task runs every `divider` base ticks (+ `offset`), the
+//     same harmonic-rate idea as the model's own rate_scheduler();
+//   - fixed priorities: in one tick, due tasks run in priority order (0 =
+//     highest; the model step is always first). Rate-monotonic advice: the
+//     faster the task, the higher its priority; the start-up table says if not;
+//   - overrun detection, per task (exec > budget: "budget overrun") and per
+//     frame (all of the tick's work ends after the next release: "overrun");
+//   - load shedding: a task marked sheddable is skipped when the frame is
+//     already past its deadline before the task starts;
+//   - no heap in the loop: the table is a fixed array, the logs are
+//     preallocated, and the scheduler counts operator new calls made while
+//     the loop runs (reported as "heap allocations in loop", must be 0).
+// RTOS equivalent: one task per rate with priorities set by rate-monotonic
+// assignment (VxWorks taskSpawn priority, FreeRTOS xTaskCreateStatic),
+// budgets like ARINC 653 partition windows, and static allocation only
+// (FreeRTOS configSUPPORT_DYNAMIC_ALLOCATION 0). Difference to know: this is
+// one thread, non-preemptive (a cyclic executive). A long low-priority task
+// delays the next tick instead of being preempted by it.
 #ifndef CSE_SCHEDULER_HPP
 #define CSE_SCHEDULER_HPP
 
@@ -26,6 +47,30 @@ enum class OverrunPolicy {
               // resync if more than maxCatchUpSteps periods behind
 };
 
+// A periodic task. Plain data and a function pointer (no std::function), so
+// the table needs no heap and can be checked before the loop starts.
+struct SchedulerTask {
+    const char* name     = "";
+    unsigned    divider  = 1;       // runs every `divider` base ticks (>= 1)
+    unsigned    offset   = 0;       // ... at ticks where (tick + offset) % divider == 0
+    unsigned    priority = 1;       // 0 = highest (reserved for the model step)
+    double      budgetUs = 0.0;     // WCET budget; exec above it counts as a
+                                    // budget overrun (0 = no budget)
+    bool        sheddable = false;  // may be skipped when the frame is late
+    void (*fn)(void* ctx, unsigned long long tick, double t) = nullptr;
+    void*       ctx      = nullptr;
+};
+
+const unsigned kMaxSchedulerTasks = 8;
+
+struct SchedulerTaskStats {
+    unsigned long long runs = 0;
+    unsigned long long budgetOverruns = 0;
+    unsigned long long skipped = 0;      // shed because the frame was late
+    double execMaxUs  = 0.0;
+    double execSumUs  = 0.0;
+};
+
 struct SchedulerOptions {
     double        stopTime        = -1.0;   // model time [s] to stop after; < 0: until Ctrl+C
     double        speed           = 1.0;    // 1 = real time, 2 = twice as fast, 0 = as fast as possible
@@ -36,10 +81,24 @@ struct SchedulerOptions {
     bool          raisePriority   = true;   // Windows: THREAD_PRIORITY_HIGHEST while running
     unsigned      maxLiveReports  = 10;     // overruns also printed to stderr, up to this many
 
-    // Called after every model step with the model time of that step
-    // (e.g. telemetry). Its run time is not in the step's exec time, but it
-    // delays the wait for the next release (keep it short).
+    // Called after every model step with the model time of that step, at the
+    // step's priority (refs uses it for the shared-memory I/O). Its run time
+    // is not in the step's exec time but counts toward the frame's lateness.
     std::function<void(double)> onStep;
+
+    // Periodic tasks run after the model step and onStep, by priority.
+    SchedulerTask tasks[kMaxSchedulerTasks];
+    unsigned      numTasks = 0;
+    // Adds a task; false if the table is full.
+    bool addTask(const SchedulerTask& t) {
+        if (numTasks >= kMaxSchedulerTasks) return false;
+        tasks[numTasks++] = t;
+        return true;
+    }
+
+    // Overrun / timing logs are preallocated to this many rows; rows past
+    // it are counted, not stored (no realloc in the loop).
+    unsigned      maxLogRows = 100000;
 };
 
 struct SchedulerStats {
@@ -55,7 +114,11 @@ struct SchedulerStats {
     double latenessMaxUs  = 0.0;
     double wallSec        = 0.0;   // wall-clock duration of the loop
     double modelTimeSec   = 0.0;   // model time when the loop stopped
+    unsigned long long heapAllocsInLoop = 0;   // operator new calls while looping
+    unsigned long long logRowsDropped   = 0;   // log full (maxLogRows)
     std::string stopReason;
+    // Same order as SchedulerOptions::tasks.
+    SchedulerTaskStats tasks[kMaxSchedulerTasks];
 };
 
 // Runs the loop until Ctrl+C, opts.stopTime, a stop request from the model,

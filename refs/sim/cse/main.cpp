@@ -10,7 +10,7 @@
 // Usage:  cse [--stop <s>] [--speed <x>] [--catchup] [--max-catchup <n>]
 //             [--overrun-log <file>] [--timing-log <file>] [--no-priority]
 //             [--list] [--watch <name,name,...>] [--udp <host:port>] [--udp-every <n>]
-//             [--seed <n>] [--hash-every <n>] [--hash-log <file>]
+//             [--seed <n>] [--hash-every <n>] [--hash-log <file>] [--burn <us>]
 //   --list             print every variable the C API exposes, then exit
 //   --watch <names>    print these variables at the end of the run, e.g.
 //                      plantState.q_true,nav.sig_att[2],ctrlCmd
@@ -32,6 +32,9 @@
 //                      = 1 s; 0 = off). See state_hash.hpp.
 //   --hash-log <f>     write those hashes as CSV (step,t,hash): compare two
 //                      runs with fc /b or cmp (test_determinism.bat / .sh)
+//   --burn <us>        add a 5 Hz "payload" task that busy-waits <us> microseconds
+//                      (budget 1000 us): shows budget overruns, frame overruns
+//                      and load shedding on demand
 //
 // Builds with MinGW 8.1 (Windows) and gcc/g++ (Linux) through the Makefile.
 
@@ -43,8 +46,8 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <chrono>
 #include <cstring>
-#include <functional>
 #include <string>
 #include <vector>
 
@@ -54,7 +57,7 @@ static void usage(const char* exe)
         "Usage: %s [--stop <s>] [--speed <x>] [--catchup] [--max-catchup <n>]\n"
         "          [--overrun-log <file>] [--timing-log <file>] [--no-priority]\n"
         "          [--list] [--watch <name,name,...>] [--udp <host:port>] [--udp-every <n>]\n"
-        "          [--seed <n>] [--hash-every <n>] [--hash-log <file>]\n", exe);
+        "          [--seed <n>] [--hash-every <n>] [--hash-log <file>] [--burn <us>]\n", exe);
 }
 
 struct Args {
@@ -65,6 +68,7 @@ struct Args {
     unsigned    seed = 0;        // 0 = the model's own seeds
     unsigned    hashEvery = 20;  // steps between state hashes (0 = off)
     std::string hashLog;         // CSV of the hashes; empty = off
+    double      burnUs = 0.0;    // > 0: add the synthetic 5 Hz load task
 };
 
 // Returns false (after printing why) on a bad command line.
@@ -101,6 +105,8 @@ static bool parseArgs(int argc, char** argv, SchedulerOptions& opts, Args& args)
             args.hashEvery = static_cast<unsigned>(std::atoi(argv[++i]));
         } else if (std::strcmp(a, "--hash-log") == 0 && hasValue) {
             args.hashLog = argv[++i];
+        } else if (std::strcmp(a, "--burn") == 0 && hasValue) {
+            args.burnUs = std::atof(argv[++i]);
         } else {
             std::fprintf(stderr, "Unknown or incomplete option: %s\n", a);
             usage(argv[0]);
@@ -178,6 +184,30 @@ static bool applySeed(unsigned seed)
     return rtmGetErrorStatus(MODEL_RTM) == NULL;
 }
 
+// --- Scheduler tasks ---------------------------------------------------------
+// Plain functions + a context pointer: the scheduler's table holds no
+// std::function, so building it allocates nothing and running it neither.
+static void telemetryTask(void* ctx, unsigned long long, double t)
+{
+    static_cast<telemetry::Sender*>(ctx)->onStep(t);
+}
+
+static void hashTask(void* ctx, unsigned long long tick, double t)
+{
+    static_cast<state_hash::Recorder*>(ctx)->record(tick, t);
+}
+
+// Stand-in for a payload or housekeeping job whose run time we control.
+static void burnTask(void* ctx, unsigned long long, double)
+{
+    const double us = *static_cast<const double*>(ctx);
+    const std::chrono::steady_clock::time_point until =
+        std::chrono::steady_clock::now() + std::chrono::microseconds(static_cast<long long>(us));
+    while (std::chrono::steady_clock::now() < until) {
+        // busy: like a CPU-bound task, it does not yield
+    }
+}
+
 int main(int argc, char** argv)
 {
     SchedulerOptions opts;
@@ -234,12 +264,23 @@ int main(int argc, char** argv)
             MODEL_FN(terminate)();
             return 2;
         }
-        if (!tm.init(host, port, args.udpEvery)) {
+        // The rate is the task's divider, so the sender itself sends every call.
+        if (!tm.init(host, port, 1)) {
             std::fprintf(stderr, "%s\n", tm.error().c_str());
             MODEL_FN(terminate)();
             return 1;
         }
-        opts.onStep = [&tm](double t) { tm.onStep(t); };
+        // Priority 1: right after the step. Sheddable: a late packet is worth
+        // less than an on-time step; the sequence number shows the gap.
+        SchedulerTask t;
+        t.name = "telemetry";
+        t.divider = args.udpEvery > 0 ? args.udpEvery : 1;
+        t.priority = 1;
+        t.budgetUs = 500.0;
+        t.sheddable = true;
+        t.fn = telemetryTask;
+        t.ctx = &tm;
+        opts.addTask(t);
     }
 
     // State hash every N steps (recorded in memory, written after the run).
@@ -253,12 +294,35 @@ int main(int argc, char** argv)
         MODEL_FN(terminate)();
         return 1;
     }
-    unsigned long long stepIndex = 0;
-    const std::function<void(double)> telemetryOnStep = opts.onStep;
-    opts.onStep = [&](double t) {
-        hashes.onStep(stepIndex++, t);
-        if (telemetryOnStep) telemetryOnStep(t);
-    };
+    if (args.burnUs > 0.0) {
+        // Priority 2 at 5 Hz: rate-monotonic between telemetry (20 Hz) and
+        // the hash (1 Hz). Budget 1 ms: --burn 1500 shows budget overruns,
+        // --burn 60000 (> the 50 ms frame) shows frame overruns and shedding.
+        SchedulerTask t;
+        t.name = "burn";
+        t.divider = static_cast<unsigned>(0.2 / baseStep + 0.5);
+        t.priority = 2;
+        t.budgetUs = 1000.0;
+        t.sheddable = true;
+        t.fn = burnTask;
+        t.ctx = &args.burnUs;
+        opts.addTask(t);
+    }
+    if (args.hashEvery > 0) {
+        // Lowest priority but never shed: a missing hash would make two runs
+        // look different when they are not. Offset so it runs after steps
+        // N, 2N, ... (tick N-1, 2N-1, ...).
+        SchedulerTask t;
+        t.name = "state hash";
+        t.divider = args.hashEvery;
+        t.offset = 1;
+        t.priority = 3;
+        t.budgetUs = 100.0;
+        t.sheddable = false;
+        t.fn = hashTask;
+        t.ctx = &hashes;
+        opts.addTask(t);
+    }
 
     const bool ok = scheduler(opts);
 

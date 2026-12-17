@@ -56,8 +56,11 @@ public:
     bool init(unsigned every, std::size_t capacity);
     ~Recorder();
 
-    // Call after each model step (step = 0-based index of the step just run).
+    // Call after each model step (step = 0-based index of the step just run);
+    // records when step + 1 is a multiple of `every`.
     void onStep(unsigned long long step, double t);
+    // Records now (the caller decides the rate, e.g. a scheduler task).
+    void record(unsigned long long step, double t);
 
     unsigned every() const          { return every_; }
     std::size_t size() const        { return size_; }

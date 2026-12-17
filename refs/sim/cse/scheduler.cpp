@@ -7,12 +7,24 @@
 // Nothing is written to disk inside the loop: overruns (and, optionally, every
 // step's timing) are kept in memory and written as CSV after the loop ends,
 // so logging never causes the overruns it is measuring.
+//
+// No heap inside the loop either (see scheduler.hpp): the logs are reserved
+// up front and never grow past that, and this file replaces the global
+// operator new with a counting one, so the run reports how many allocations
+// happened while the loop was running. WHY: malloc has unbounded worst-case
+// time and can fail; flight software allocates everything at start-up and
+// nothing after (MISRA C:2012 rule 21.3, JPL "Power of Ten" rule 3, FreeRTOS
+// static allocation). The counter turns that rule into something a test can
+// check instead of something a reviewer has to trust.
 
 #include "scheduler.hpp"
 #include "model_binding.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <csignal>
+#include <cstdlib>
+#include <new>
 #include <cstdio>
 #include <cstring>
 #include <vector>
@@ -28,8 +40,32 @@
 #  include <mmsystem.h>   // timeBeginPeriod / timeEndPeriod (link with -lwinmm)
 #else
 #  include <cerrno>
+#  include <pthread.h>    // SCHED_FIFO for the loop thread
+#  include <sys/mman.h>   // mlockall
 #  include <time.h>       // clock_gettime / clock_nanosleep
 #endif
+
+// ---------------------------------------------------------------------------
+// Counting operator new (see the header comment). One relaxed atomic add per
+// allocation: negligible, and it lives in the binary that runs the loop only.
+// ---------------------------------------------------------------------------
+namespace {
+std::atomic<unsigned long long> g_heapAllocs(0);
+}
+
+void* operator new(std::size_t n)
+{
+    g_heapAllocs.fetch_add(1, std::memory_order_relaxed);
+    if (n == 0) n = 1;
+    for (;;) {
+        if (void* p = std::malloc(n)) return p;
+        std::new_handler h = std::get_new_handler();
+        if (h == nullptr) throw std::bad_alloc();
+        h();
+    }
+}
+void operator delete(void* p) noexcept              { std::free(p); }
+void operator delete(void* p, std::size_t) noexcept { std::free(p); }
 
 typedef long long ns_t;   // nanoseconds on a monotonic clock
 
@@ -97,8 +133,35 @@ void sleepUntilNs(ns_t deadline)
 
 #else  // POSIX
 
-void clockInit(bool) {}
-void clockShutdown(bool) {}
+// Linux: SCHED_FIFO (fixed priority, no time slicing) and mlockall (no page
+// faults in the loop), the two settings that make a Linux thread behave like
+// an RTOS task. Both need root or CAP_SYS_NICE / CAP_IPC_LOCK; without them
+// the loop runs at normal priority and says so. (Docker: --cap-add SYS_NICE.)
+int                g_oldPolicy = SCHED_OTHER;
+struct sched_param g_oldParam;
+bool               g_fifo = false, g_locked = false;
+
+void clockInit(bool raisePriority)
+{
+    if (!raisePriority) return;
+    pthread_getschedparam(pthread_self(), &g_oldPolicy, &g_oldParam);
+    struct sched_param sp;
+    sp.sched_priority = 80;   // below the kernel's own RT threads (99)
+    g_fifo   = pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp) == 0;
+    g_locked = mlockall(MCL_CURRENT | MCL_FUTURE) == 0;
+    if (!g_fifo || !g_locked) {
+        std::fprintf(stderr, "scheduler: %s%s not permitted, running without "
+                             "(root / CAP_SYS_NICE needed; --no-priority hides this)\n",
+                     g_fifo ? "" : "SCHED_FIFO ", g_locked ? "" : "mlockall");
+    }
+}
+
+void clockShutdown(bool raisePriority)
+{
+    if (!raisePriority) return;
+    if (g_locked) munlockall();
+    if (g_fifo) pthread_setschedparam(pthread_self(), g_oldPolicy, &g_oldParam);
+}
 
 ns_t nowNs()
 {
@@ -190,7 +253,6 @@ bool scheduler(const SchedulerOptions& opts)
 {
     g_stats = SchedulerStats();
     g_stopRequested = 0;
-    void (*previousHandler)(int) = std::signal(SIGINT, onSigint);
 
     const double baseStep = MODEL_RTM->Timing.stepSize0;
     const bool   freeRun  = !(opts.speed > 0.0);
@@ -198,12 +260,32 @@ bool scheduler(const SchedulerOptions& opts)
     const ns_t   period   = static_cast<ns_t>(periodS * 1e9 + 0.5);
     g_stats.periodSec = periodS;
 
-    std::vector<StepRecord> overruns;
-    overruns.reserve(1024);
-    std::vector<StepRecord> timing;
-    if (!opts.timingLogPath.empty() && opts.stopTime > 0.0) {
-        timing.reserve(static_cast<std::size_t>(opts.stopTime / baseStep) + 2);
+    // --- Task table: checked and ordered once, before the loop -------------
+    // order[] holds task indices by priority (stable: equal priorities keep
+    // the order they were added in). Fixed array: nothing to allocate.
+    const unsigned nTasks = std::min(opts.numTasks, kMaxSchedulerTasks);
+    unsigned order[kMaxSchedulerTasks];
+    for (unsigned i = 0; i < nTasks; ++i) {
+        const SchedulerTask& t = opts.tasks[i];
+        if (t.fn == nullptr || t.divider == 0) {
+            std::fprintf(stderr, "scheduler: task %u (%s) has no function or a 0 divider\n",
+                         i, t.name);
+            return false;
+        }
+        unsigned j = i;
+        while (j > 0 && opts.tasks[order[j - 1]].priority > t.priority) {
+            order[j] = order[j - 1];
+            --j;
+        }
+        order[j] = i;
     }
+
+    std::vector<StepRecord> overruns;
+    std::vector<StepRecord> timing;
+    const std::size_t overrunCap = std::min<std::size_t>(opts.maxLogRows, 10000);
+    const std::size_t timingCap  = opts.timingLogPath.empty() ? 0 : opts.maxLogRows;
+    overruns.reserve(overrunCap);   // all the log memory, before the loop
+    timing.reserve(timingCap);
 
     // NUMST comes from the generated .mk (Sizes.numSampTimes is not filled in by GRT).
     std::printf("Scheduler: model %s, base step %g s (%g Hz), %d sample times, ",
@@ -219,10 +301,34 @@ bool scheduler(const SchedulerOptions& opts)
     }
     std::printf(". Ctrl+C to stop.\n");
 
+    std::printf("  task             rate      prio  budget    shed\n");
+    std::printf("  %-14s %6.2f Hz  %4d  %-8s  %s\n", "model step", 1.0 / baseStep, 0, "-", "no");
+    bool rateMonotonic = true;
+    for (unsigned k = 0; k < nTasks; ++k) {
+        const SchedulerTask& t = opts.tasks[order[k]];
+        char budget[16] = "-";
+        if (t.budgetUs > 0.0) std::snprintf(budget, sizeof budget, "%.0f us", t.budgetUs);
+        std::printf("  %-14s %6.2f Hz  %4u  %-8s  %s\n", t.name,
+                    1.0 / (baseStep * t.divider), t.priority, budget, t.sheddable ? "yes" : "no");
+        // Rate-monotonic: a slower task (bigger divider) should never have
+        // a higher priority (smaller number) than a faster one.
+        for (unsigned m = k + 1; m < nTasks; ++m) {
+            const SchedulerTask& u = opts.tasks[order[m]];
+            if (t.divider > u.divider && t.priority < u.priority) rateMonotonic = false;
+        }
+    }
+    if (!rateMonotonic) {
+        std::printf("  note: priorities are not rate-monotonic (a slower task outranks a faster one)\n");
+    }
+
+    void (*previousHandler)(int) = std::signal(SIGINT, onSigint);
     clockInit(opts.raisePriority);
 
-    bool   ok        = true;
-    double execSumUs = 0.0;
+    bool        ok         = true;
+    double      execSumUs  = 0.0;
+    const char* stopReason = nullptr;   // no std::string in the loop
+    const char* modelError = nullptr;
+    const unsigned long long allocs0 = g_heapAllocs.load(std::memory_order_relaxed);
     const ns_t t0    = nowNs();
     ns_t release     = t0;
 
@@ -230,15 +336,16 @@ bool scheduler(const SchedulerOptions& opts)
         // --- Stop conditions, checked before each step ---------------------
         const double tModel = rtmGetT(MODEL_RTM);
         if (g_stopRequested) {
-            g_stats.stopReason = "Ctrl+C / stop request";
+            stopReason = "Ctrl+C / stop request";
             break;
         }
         if (opts.stopTime >= 0.0 && tModel > opts.stopTime + 0.5 * baseStep) {
-            g_stats.stopReason = "stop time reached";
+            stopReason = "stop time reached";
             break;
         }
 
-        // --- One model step ----------------------------------------------------
+        // --- Priority 0: the model step (always first, never shed) ---------
+        const unsigned long long tick = g_stats.steps;
         const ns_t start = nowNs();
         MODEL_FN(step)();
         const ns_t end   = nowNs();
@@ -248,20 +355,49 @@ bool scheduler(const SchedulerOptions& opts)
         if (err != NULL) {
             // GRT sets "Simulation finished" when it reaches its own stop time.
             ok = (std::strcmp(err, "Simulation finished") == 0);
-            g_stats.stopReason = std::string("model: ") + err;
+            modelError = err;
         }
         if (rtmGetStopRequested(MODEL_RTM)) {
-            g_stats.stopReason = "model requested stop";
+            stopReason = "model requested stop";
         }
+
+        // Same priority as the step: the I/O hook (refs: shared memory).
+        if (opts.onStep) {
+            opts.onStep(tModel);
+        }
+
+        // --- Periodic tasks due this tick, highest priority first -----------
+        const ns_t deadline = release + period;
+        for (unsigned k = 0; k < nTasks; ++k) {
+            const SchedulerTask& t = opts.tasks[order[k]];
+            SchedulerTaskStats&  s = g_stats.tasks[order[k]];
+            if ((tick + t.offset) % t.divider != 0) {
+                continue;
+            }
+            const ns_t ts = nowNs();
+            if (!freeRun && t.sheddable && ts > deadline) {
+                ++s.skipped;   // frame already late: drop low-value work
+                continue;
+            }
+            t.fn(t.ctx, tick, tModel);
+            const double eUs = us(nowNs() - ts);
+            ++s.runs;
+            s.execSumUs += eUs;
+            s.execMaxUs  = std::max(s.execMaxUs, eUs);
+            if (t.budgetUs > 0.0 && eUs > t.budgetUs) {
+                ++s.budgetOverruns;
+            }
+        }
+        const ns_t frameEnd = nowNs();
 
         // --- Timing ------------------------------------------------------------
         StepRecord r;
-        r.step      = g_stats.steps - 1;
+        r.step      = tick;
         r.modelTime = tModel;
         r.release   = release - t0;
         r.latency   = freeRun ? 0 : start - release;
-        r.exec      = end - start;
-        r.lateness  = freeRun ? 0 : end - (release + period);
+        r.exec      = end - start;                                // model step only
+        r.lateness  = freeRun ? 0 : frameEnd - deadline;          // whole frame
         r.missed    = 0;
 
         const double execUs = us(r.exec);
@@ -275,7 +411,11 @@ bool scheduler(const SchedulerOptions& opts)
             ++g_stats.overruns;
             g_stats.missedPeriods += r.missed;
             g_stats.latenessMaxUs = std::max(g_stats.latenessMaxUs, us(r.lateness));
-            overruns.push_back(r);
+            if (overruns.size() < overrunCap) {
+                overruns.push_back(r);   // within the reserved capacity: no realloc
+            } else {
+                ++g_stats.logRowsDropped;
+            }
             if (g_stats.overruns <= opts.maxLiveReports) {
                 std::fprintf(stderr, "Overrun %llu: step %llu (t = %.3f s) late by %.1f us "
                                      "(exec %.1f us, start latency %.1f us)%s\n",
@@ -285,15 +425,15 @@ bool scheduler(const SchedulerOptions& opts)
                                  " - further overruns only in the log" : "");
             }
         }
-        if (!opts.timingLogPath.empty()) {
-            timing.push_back(r);
+        if (timingCap > 0) {
+            if (timing.size() < timingCap) {
+                timing.push_back(r);
+            } else {
+                ++g_stats.logRowsDropped;
+            }
         }
 
-        if (opts.onStep) {
-            opts.onStep(tModel);
-        }
-
-        if (!g_stats.stopReason.empty()) {
+        if (modelError != nullptr || stopReason != nullptr) {
             break;   // model error or stop request: this step is still recorded
         }
 
@@ -305,8 +445,8 @@ bool scheduler(const SchedulerOptions& opts)
         release += period;                          // nominal grid
         if (r.lateness > 0) {
             if (opts.policy == OverrunPolicy::Resync ||
-                end - release > static_cast<ns_t>(opts.maxCatchUpSteps) * period) {
-                release = end;                      // restart the grid now
+                frameEnd - release > static_cast<ns_t>(opts.maxCatchUpSteps) * period) {
+                release = frameEnd;                 // restart the grid now
                 ++g_stats.resyncs;
             }
             // CatchUp within bounds: release is already in the past, so the
@@ -316,9 +456,12 @@ bool scheduler(const SchedulerOptions& opts)
     }
 
     const ns_t tEnd = nowNs();
+    g_stats.heapAllocsInLoop = g_heapAllocs.load(std::memory_order_relaxed) - allocs0;
     clockShutdown(opts.raisePriority);
     std::signal(SIGINT, previousHandler == SIG_ERR ? SIG_DFL : previousHandler);
 
+    g_stats.stopReason   = modelError != nullptr ? std::string("model: ") + modelError
+                                                 : std::string(stopReason ? stopReason : "");
     g_stats.wallSec      = static_cast<double>(tEnd - t0) * 1e-9;
     g_stats.modelTimeSec = rtmGetT(MODEL_RTM);
     g_stats.execMeanUs   = g_stats.steps ? execSumUs / static_cast<double>(g_stats.steps) : 0.0;
@@ -329,6 +472,16 @@ bool scheduler(const SchedulerOptions& opts)
                 g_stats.execMinUs, g_stats.execMeanUs, g_stats.execMaxUs, g_stats.latencyMaxUs);
     std::printf("  %llu overruns (%llu missed periods, %llu resyncs), max lateness %.1f us\n",
                 g_stats.overruns, g_stats.missedPeriods, g_stats.resyncs, g_stats.latenessMaxUs);
+    for (unsigned k = 0; k < nTasks; ++k) {
+        const SchedulerTask&      t = opts.tasks[order[k]];
+        const SchedulerTaskStats& s = g_stats.tasks[order[k]];
+        std::printf("  task %-12s %8llu runs, exec mean/max %.1f / %.1f us, "
+                    "%llu budget overruns, %llu shed\n",
+                    t.name, s.runs, s.runs ? s.execSumUs / static_cast<double>(s.runs) : 0.0,
+                    s.execMaxUs, s.budgetOverruns, s.skipped);
+    }
+    std::printf("  heap allocations in loop: %llu%s\n", g_stats.heapAllocsInLoop,
+                g_stats.logRowsDropped ? " (log full, rows dropped)" : "");
 
     if (!writeCsv(opts.overrunLogPath, overruns, opts, "overrun")) ok = false;
     if (!writeCsv(opts.timingLogPath,  timing,   opts, "timing"))  ok = false;

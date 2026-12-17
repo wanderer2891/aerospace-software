@@ -146,15 +146,19 @@ FORCE:
 $(TARGET): $(REFS_OBJS)
 	$(CXX) $(LDFLAGS_ALL) -o $@ $(REFS_OBJS) $(LDLIBS_ALL)
 
+# Every cse header: an object that includes one must be rebuilt when it
+# changes (a stale SchedulerOptions layout in scheduler2.o is a silent ODR bug).
+CSE_HEADERS := $(wildcard $(CSE_DIR)/*.hpp)
+
 # cse sources, unchanged
-$(OBJ_DIR)/%.o: $(CSE_DIR)/%.cpp | $(OBJ_DIR)
+$(OBJ_DIR)/%.o: $(CSE_DIR)/%.cpp $(CSE_HEADERS) | $(OBJ_DIR)
 	$(CXX) $(REFS_CXXFLAGS) -c $< -o $@
 
 # cse's timing loop, renamed so that scheduler2.cpp can wrap it
-$(OBJ_DIR)/cse_scheduler.o: $(CSE_DIR)/scheduler.cpp $(CSE_DIR)/scheduler.hpp | $(OBJ_DIR)
+$(OBJ_DIR)/cse_scheduler.o: $(CSE_DIR)/scheduler.cpp $(CSE_HEADERS) | $(OBJ_DIR)
 	$(CXX) $(REFS_CXXFLAGS) -Dscheduler=cse_scheduler -c $< -o $@
 
-$(OBJ_DIR)/scheduler2.o: $(SCHEDULER2) $(LAYOUT_H) refs_io.hpp | $(OBJ_DIR)
+$(OBJ_DIR)/scheduler2.o: $(SCHEDULER2) $(LAYOUT_H) refs_io.hpp $(CSE_HEADERS) | $(OBJ_DIR)
 	$(CXX) $(REFS_CXXFLAGS) -c $(SCHEDULER2) -o $@
 
 $(OBJ_DIR)/refs_shm.o: $(SHM_DIR)/refs_shm.c $(SHM_DIR)/refs_shm.h | $(OBJ_DIR)
@@ -167,7 +171,7 @@ $(OBJ_DIR)/rt_logging.o: | $(OBJ_DIR)
 	$(CC) $(MODEL_CFLAGS) -c "$(RT_LOGGING)" -o $@
 
 # DCMs: C++ or C, linked with the shm layer and cse's UDP helpers.
-$(BUILD_DIR)/%$(EXE): $(DCM_DIR)/%.cpp $(LAYOUT_H) $(OBJ_DIR)/refs_shm.o $(OBJ_DIR)/udp.o
+$(BUILD_DIR)/%$(EXE): $(DCM_DIR)/%.cpp $(LAYOUT_H) $(CSE_HEADERS) $(OBJ_DIR)/refs_shm.o $(OBJ_DIR)/udp.o
 	$(CXX) $(DCM_CXXFLAGS) $(LDFLAGS_ALL) -o $@ $< $(OBJ_DIR)/refs_shm.o $(OBJ_DIR)/udp.o $(LDLIBS_ALL)
 
 $(BUILD_DIR)/%$(EXE): $(DCM_DIR)/%.c $(LAYOUT_H) $(OBJ_DIR)/refs_shm.o

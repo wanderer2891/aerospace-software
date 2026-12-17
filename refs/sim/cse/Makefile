@@ -118,10 +118,11 @@ $(TARGET): $(OBJS)
 # UDP monitor: a separate small program (no model code).
 monitor: $(MONITOR)
 
-$(MONITOR): tools/udp_monitor.cpp $(BUILD_DIR)/udp.o
+$(MONITOR): tools/udp_monitor.cpp $(wildcard *.hpp) $(BUILD_DIR)/udp.o
 	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ tools/udp_monitor.cpp $(BUILD_DIR)/udp.o $(LDLIBS)
 
-$(BUILD_DIR)/%.o: %.cpp | $(BUILD_DIR)
+# Rebuild on any header change (simple and safe for a handful of files).
+$(BUILD_DIR)/%.o: %.cpp $(wildcard *.hpp) | $(BUILD_DIR)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 $(BUILD_DIR)/%.o: %.c | $(BUILD_DIR)
